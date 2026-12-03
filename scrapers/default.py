@@ -803,6 +803,9 @@ class MblScraper(ScrapeHelper):
                 "augl",
                 "box-teaser",
                 "reporter-line",
+                # The box on subscriber-only articles that offers a
+                # subscription and holds the login form (div#mnga-wrapper)
+                "mbl-newsitem-grant-access",
             )
             for divclass in deldivs:
                 ScrapeHelper.del_div_class(content, divclass)

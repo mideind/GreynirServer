@@ -40,6 +40,7 @@ if mainpath not in sys.path:
 
 from fetcher import Fetcher  # noqa
 from scrapers.default import (  # noqa
+    MblScraper,
     Metadata,
     SedlabankinnScraper,
     StjornarradScraper,
@@ -315,3 +316,87 @@ def test_central_bank_old_layout():
     assert metadata.heading == "Eldri frétt"
     assert metadata.timestamp == datetime(2025, 1, 15, 9, 30, tzinfo=timezone.utc)
     assert paragraphs == ["Þetta er eldri frétt."]
+
+
+# The box that mbl.is shows in place of the text of a subscriber-only article:
+# it offers a subscription and holds the login form
+MBL_ACCESS_BOX = """<div class="mbl-newsitem-grant-access" id="mnga-wrapper">
+ <div class="mnga login-form" id="mnga-login-form"><div class="login-box">
+  <div class="access-text">
+   <h2 class="text-left mb-3">Fáðu aðgang að þessari grein</h2>
+   <div class="access-info"><p>Með áskrift færðu fullan aðgang að öllum
+    læstum greinum Árvakurs.</p>
+    <button class="btn btn-subscription">Skoða áskriftarleiðir</button></div>
+  </div>
+  <div class="login-fields d-none"><h2>Innskráning</h2>
+   <form role="form" action="/frettir/innskraning/" method="POST">
+    <fieldset><label for="id_identifier">Kennitala:</label>
+     <input type="text" name="identifier" id="id_identifier"></fieldset>
+    <fieldset><label for="id_password">Lykilorð:</label>
+     <input type="password" name="password" id="id_password"></fieldset>
+   </form>
+  </div>
+  <div class="subscription-info"><p>Aðgangur að þessari frétt í fullri lengd
+   krefst áskriftar að Morgunblaðinu.</p>
+   <div class="text-center"><a href="/askrift/">Kynntu þér áskriftarleiðirnar</a></div>
+  </div>
+  <div class="already-subscriber text-center mt-3">
+   <a id="show-login" href="#">Ég er nú þegar áskrifandi</a>
+   <a class="d-none" id="show-subscription" href="#">Ég er ekki með notendaaðgang</a>
+  </div>
+ </div></div>
+</div>"""
+
+# A subscriber-only article from mbl.is, abridged. The part of the text that
+# is reserved for subscribers is in the page, hidden, followed by the box.
+MBL_SUBSCRIBER_PAGE = (
+    """<!DOCTYPE html><html lang="is"><head>
+<meta name="title" content="Kanna áhuga einkaaðila - mbl.is" />
+<meta property="og:url" content="https://www.mbl.is/frettir/innlent/2026/12/02/kanna_ahuga/" />
+</head><body>
+<div class="frett-container"><div class="newsitem clear">
+ <div class="dateline">Innlent | Morgunblaðið | 2.12.2026 | 6:30</div>
+ <div class="newsitem-main"><div class="d-sm-flex main-layout-container">
+  <div class="main-layout">
+   <div class="is-merking"></div>
+   <p>Sveitarfélagið kannar nú áhuga einkaaðila á verkefninu.</p>
+   <aside class="augl" id="slot-1237"></aside>
+   <div class="mbl-newsitem-restricted" style="display:none">
+    <p>Þetta kom fram á fundi bæjarráðs í gær.</p>
+    <p>Hugmyndin er að fyrirtækið fjármagni framkvæmdina.</p>
+   </div>
+   <div class="mbl-newsitem-restricted" style="display:none"></div>
+   """
+    + MBL_ACCESS_BOX
+    + """
+   <script src="/frettir/newsitem_access_check/?nid=1&s=1&l=0&c=1" defer></script>
+   <div class="sidebar-mobile"></div>
+   <div class="newsitem-bottom-toolbar"><a href="/askrift/">Áskrifendur</a></div>
+  </div>
+ </div></div>
+</div></div>
+</body></html>"""
+)
+
+MBL_ARTICLE_TEXT = [
+    "Sveitarfélagið kannar nú áhuga einkaaðila á verkefninu.",
+    "Þetta kom fram á fundi bæjarráðs í gær.",
+    "Hugmyndin er að fyrirtækið fjármagni framkvæmdina.",
+]
+
+
+def test_mbl_subscriber_article():
+    metadata, paragraphs = extract(MblScraper(ROOT), MBL_SUBSCRIBER_PAGE)
+    assert metadata.heading == "Kanna áhuga einkaaðila"
+    assert metadata.timestamp == datetime(2026, 12, 2, 6, 30, tzinfo=timezone.utc)
+    # The text of the article, including the part for subscribers, but
+    # not the box that offers a subscription and a login
+    assert paragraphs == MBL_ARTICLE_TEXT
+
+
+def test_mbl_article_without_access_box():
+    # An article without the box yields the same text
+    html = MBL_SUBSCRIBER_PAGE.replace(MBL_ACCESS_BOX, "")
+    assert "mnga-wrapper" not in html
+    _, paragraphs = extract(MblScraper(ROOT), html)
+    assert paragraphs == MBL_ARTICLE_TEXT
