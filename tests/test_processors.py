@@ -186,7 +186,11 @@ def test_entities():
     session.check(("Primera Air", "var", "íslenskt flugfélag"))
     session.check(("Villeneuve-Loubet", "er", "franskt þorp"))
     session.check(("Valdís", "er", "ísbúð"))
-    session.check(("Fosshótel", "var", "rekin með tapi"))
+    # Up to GreynirEngine 4.1.0 this came out as "rekin með tapi", with the
+    # prepositional phrase attached to "rekin". Since 4.2.0 the phrase is
+    # attached to the verb, which leaves "rekin" on its own. Neither is a
+    # real definition of Fosshótel; the check pins what the processor does.
+    session.check(("Fosshótel", "var", "rekin"))
     session.check(("Fosshótel", "er", "stór hótelkeðja"))
     session.check(("Norðurál", "er", "álverksmiðjan í Hvalfirði"))
     session.check(("Lax", "er", "stór fiskur af ætt laxfiska"))
