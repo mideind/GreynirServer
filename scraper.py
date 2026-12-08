@@ -97,6 +97,22 @@ def scrape_retry_delay(attempts: int) -> Optional[timedelta]:
     return SCRAPE_RETRY_BASE * 2 ** (max(attempts, 1) - 1)
 
 
+def roots_without_helper(session: Any) -> List[Root]:
+    """Return the roots whose scrape helper cannot be loaded, for instance
+    because the module or class named in the roots table no longer exists.
+    Articles of such a root cannot be reparsed: the text is extracted from
+    the stored HTML by the helper."""
+    result: List[Root] = []
+    for r in session.query(Root).all():
+        try:
+            helper = Fetcher._get_helper(r)
+        except Exception:
+            helper = None
+        if helper is None:
+            result.append(r)
+    return result
+
+
 class ArticleDescr:
 
     """Unit of work descriptor that is shipped between processes"""
@@ -448,6 +464,22 @@ class Scraper:
                     q = q.filter(
                         cast(str, ArticleRow.parser_version) < version
                     ).order_by(ArticleRow.parsed)
+                    # Leave out the articles of roots that have no usable
+                    # scrape helper. Parsing them fails every time, which
+                    # leaves their rows untouched, so they would stay at the
+                    # head of this oldest-first queue and use up a part of
+                    # the limit on every run without ever getting anywhere.
+                    no_helper = roots_without_helper(session)
+                    if no_helper:
+                        logging.warning(
+                            "Not reparsing articles of roots without a usable "
+                            "scrape helper: {0}".format(
+                                ", ".join(str(r.domain) for r in no_helper)
+                            )
+                        )
+                        q = q.filter(
+                            ArticleRow.root_id.notin_([r.id for r in no_helper])
+                        )
                     # Skip articles whose reparse was already refused under
                     # this parser version (see Article.parse()). Their rows
                     # are left untouched, so they would otherwise stay at the
