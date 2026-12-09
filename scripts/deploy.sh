@@ -155,6 +155,9 @@ echo "Copying files"
 cp config/Index.conf $DEST/config/Index.conf
 cp config/gunicorn_config.py $DEST/gunicorn_config.py
 # Note: config/Greynir.conf is not copied
+# Note: config/UserAgents.conf is not copied either. It holds the scraper's
+# private user agent strings, is not in the repository, and is installed by
+# hand in each environment (see config/UserAgents.conf.example)
 
 # Note: .env is not copied (environment-specific)
 cp article.py $DEST/article.py

@@ -26,9 +26,11 @@
 from typing import Any, Dict, Iterator, List, Optional, Set, Tuple, cast
 from types import ModuleType
 
+import os
 import re
 import importlib
 import logging
+from functools import lru_cache
 
 import requests
 import urllib.parse as urlparse
@@ -47,8 +49,79 @@ from db.models import Root, Article as ArticleRow
 # _HTML_PARSER = "html5lib"
 _HTML_PARSER = "html.parser"
 
-# The user agent string to send in headers when fetching URLs
+# The user agent string that is sent when fetching URLs, unless the private
+# file below says otherwise. It is public, here and in the logs of every site
+# we have ever fetched from, so anybody can send it and it proves nothing
+# about who a request comes from.
 _USER_AGENT = "GreynirScraper (https://greynir.is)"
+
+# A site that wants to recognize our scraper (to let it past a bot filter,
+# say) can instead be sent a user agent of its own that is not in this
+# repository: one containing a random token agreed with that site.
+# Those are read from a file that is private to each installation, by default
+# config/UserAgents.conf (see config/UserAgents.conf.example for the format).
+# The file is not under version control and is not copied by deploy.sh.
+_USER_AGENTS_FILE = os.environ.get("GREYNIR_USER_AGENTS_FILE") or os.path.join(
+    os.path.dirname(os.path.realpath(__file__)), "config", "UserAgents.conf"
+)
+
+
+def _read_user_agents(path: str) -> Dict[str, str]:
+    """Read a file of 'host = user agent' lines. The host '*' stands for all
+    hosts that are not listed. Never logs the user agents themselves."""
+    agents: Dict[str, str] = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except FileNotFoundError:
+        return agents
+    except (OSError, UnicodeDecodeError) as e:
+        logging.error(
+            f"Unable to read user agents from {path}: {type(e).__name__}; "
+            "using the default user agent for all hosts"
+        )
+        return agents
+    for n, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        host, sep, agent = (x.strip() for x in line.partition("="))
+        host = host.lower().strip(".")
+        if (
+            not sep
+            or not host
+            or not agent
+            or not all(" " <= c <= "~" for c in agent)
+            or any(c.isspace() or c in "/:@" for c in host)
+        ):
+            logging.error(f"Ignoring malformed line {n} in {path}")
+            continue
+        agents[host] = agent
+    return agents
+
+
+@lru_cache(maxsize=1)
+def _user_agents() -> Dict[str, str]:
+    return _read_user_agents(_USER_AGENTS_FILE)
+
+
+def user_agent_for(url: str) -> str:
+    """Return the user agent string to send when fetching the given URL"""
+    agents = _user_agents()
+    try:
+        parts = urlparse.urlsplit(url)
+        host = (parts.hostname or "").lower().strip(".")
+    except ValueError:
+        return agents.get("*", _USER_AGENT)
+    # A user agent that is specific to a host is a secret shared with that
+    # host. It is sent only to the host itself and its subdomains, and only
+    # over HTTPS, where nobody in between can read it.
+    if parts.scheme.lower() == "https":
+        while host:
+            if host in agents:
+                return agents[host]
+            host = host.partition(".")[2]
+    return agents.get("*", _USER_AGENT)
 
 
 class Fetcher:
@@ -243,10 +316,10 @@ class Fetcher:
         html_doc = None
         try:
             # Normal external HTTP/HTTPS fetch
-            headers = {"User-Agent": _USER_AGENT}
             # The URL may come from a user of the web server: only
-            # fetch from public addresses (see safe_http.py)
-            r = safe_get(url, timeout=10, headers=headers)
+            # fetch from public addresses (see safe_http.py). The user
+            # agent is chosen for each host in a redirect chain.
+            r = safe_get(url, timeout=10, user_agent=user_agent_for)
             # pylint: disable=no-member
             if r.status_code == requests.codes.ok:
                 html_doc = r.text

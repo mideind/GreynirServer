@@ -170,6 +170,9 @@ resources/*
 # Env file
 .env*
 
+# Private user agent strings of the scraper (see fetcher.py)
+config/UserAgents.conf
+
 # Coverage test cache
 .coverage
 

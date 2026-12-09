@@ -35,7 +35,7 @@
 
 """
 
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import ipaddress
 import socket
@@ -147,11 +147,35 @@ def _find_refusal(e: Optional[BaseException]) -> Optional[NonPublicAddressError]
     return None
 
 
-def public_session() -> requests.Session:
+class _PublicSession(requests.Session):
+    """A session that chooses the User-Agent header anew for each request
+    in a redirect chain, if given a function to do so"""
+
+    def __init__(self, user_agent: Optional[Callable[[str], str]] = None) -> None:
+        super().__init__()
+        self._user_agent = user_agent
+
+    def rebuild_auth(self, prepared_request: Any, response: Any) -> None:
+        # Called by requests for every redirect, once the URL of the next
+        # request is known. requests itself only drops the Authorization
+        # header when a redirect leaves the host; all other headers are
+        # carried along. A user agent that identifies us to one particular
+        # site must not be: it would be handed to whatever host that site,
+        # or a URL given by a user of the web server, redirects to.
+        super().rebuild_auth(prepared_request, response)
+        if self._user_agent is not None:
+            prepared_request.headers["User-Agent"] = self._user_agent(
+                prepared_request.url or ""
+            )
+
+
+def public_session(
+    user_agent: Optional[Callable[[str], str]] = None
+) -> requests.Session:
     """Return a requests session that only connects to public addresses.
     Redirects are followed through the same session, so that each hop
     is checked as well."""
-    session = requests.Session()
+    session = _PublicSession(user_agent)
     # Ignore proxy settings and .netrc credentials from the environment
     session.trust_env = False
     session.max_redirects = 10
@@ -163,14 +187,20 @@ def public_session() -> requests.Session:
     return session
 
 
-def safe_get(url: str, **kwargs: Any) -> requests.Response:
+def safe_get(
+    url: str, *, user_agent: Optional[Callable[[str], str]] = None, **kwargs: Any
+) -> requests.Response:
     """HTTP GET of a URL that may come from an untrusted source. Raises
     NonPublicAddressError, which is a requests ConnectionError, if the URL
-    or any redirect from it leads to an address that is not public."""
+    or any redirect from it leads to an address that is not public.
+    If user_agent is given, it is called with the URL of each request made,
+    the redirects included, and returns the User-Agent header to send."""
     scheme: Optional[str] = urlparse.urlsplit(url).scheme.lower()
     if scheme not in ("http", "https"):
         raise NonPublicAddressError(f"Refusing to fetch {url!r}: not http or https")
-    with public_session() as session:
+    if user_agent is not None:
+        kwargs["headers"] = {**(kwargs.get("headers") or {}), "User-Agent": user_agent(url)}
+    with public_session(user_agent) as session:
         try:
             return session.get(url, **kwargs)
         except requests.exceptions.ConnectionError as e:

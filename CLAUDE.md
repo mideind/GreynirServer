@@ -67,6 +67,11 @@ staging. It installs with `uv sync --frozen --no-dev` and restarts the service.
   other.
 - `config/Greynir.conf` and `.env` are **not** copied by `deploy.sh`; they are
   per-environment.
+- `config/UserAgents.conf` holds the scraper's **private per-host user agent
+  strings** (`fetcher.py`, format in `config/UserAgents.conf.example`). It is
+  gitignored, not copied by `deploy.sh`, and must exist in the pipeline
+  checkout *and* each web root. Never commit one, and never put a real token
+  in the example file, a test or a log line.
 
 ## Things that will bite you
 

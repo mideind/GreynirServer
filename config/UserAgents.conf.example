@@ -1,0 +1,32 @@
+# Private user agent strings for the scraper (read by fetcher.py).
+#
+# Copy this file to config/UserAgents.conf, in the pipeline checkout AND in
+# each web root (the web server fetches pages too), owned by the user that
+# runs them and readable by nobody else:
+#
+#     chmod 600 config/UserAgents.conf
+#
+# UserAgents.conf is in .gitignore and is not copied by scripts/deploy.sh.
+# The web server reads it at startup; restart the service after a change.
+#
+# Why: the default user agent, "GreynirScraper (https://greynir.is)", is public
+# and anybody can send it. A site that wants to tell our scraper from an
+# impostor needs something that is not published. Agree a random token with
+# the site, put it in the user agent that is sent to that site only, and have
+# the site match on the whole string (preferably together with our address).
+#
+#     python3 -c 'import secrets; print(secrets.token_urlsafe(24))'
+#
+# Format: host = user agent. A host covers its subdomains as well, and the
+# most specific entry wins. A per-host user agent is only ever sent over
+# HTTPS and only to that host: plain HTTP requests, and requests to any host
+# that the site redirects to, get the default. Use a different token for
+# each site, so that one site cannot pose as us to another.
+#
+# example.is = GreynirScraper/2 (https://greynir.is; REPLACE-WITH-TOKEN)
+#
+# The host * replaces the default for all hosts that are not listed. It is
+# sent to every site, and to any URL a user asks the web server to fetch,
+# so it cannot hold a secret.
+#
+# * = GreynirScraper (https://greynir.is)
