@@ -175,3 +175,36 @@ def test_reparse_guard():
             assert _refusal(session) is None
         finally:
             session.rollback()
+
+
+@pytest.mark.skipif(
+    Settings.DB_PORT == 5432,
+    reason="writes to the database; only run against a throwaway cluster",
+)
+def test_roots_without_helper():
+    """Roots whose scrape helper cannot be loaded are left out of a reparse,
+    since their articles would fail every time and never leave the queue"""
+    from db.models import Root
+    from scraper import roots_without_helper
+
+    with SessionContext(commit=False) as session:
+        try:
+            for domain, module, cls in (
+                ("no-module.test", "scrapers.does_not_exist", "NoScraper"),
+                ("no-class.test", "scrapers.default", "DoesNotExistScraper"),
+                ("fine.test", "scrapers.default", "RuvScraper"),
+            ):
+                session.add(
+                    Root(
+                        domain=domain, url=f"https://{domain}/", description=domain,
+                        author="", authority=1.0, scr_module=module, scr_class=cls,
+                        scrape=False, visible=False,
+                    )
+                )
+            session.flush()
+            domains = {r.domain for r in roots_without_helper(session)}
+            assert "no-module.test" in domains
+            assert "no-class.test" in domains
+            assert "fine.test" not in domains
+        finally:
+            session.rollback()
