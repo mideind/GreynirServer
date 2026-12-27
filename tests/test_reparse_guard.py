@@ -25,6 +25,7 @@
 
 """
 
+import json
 import os
 import sys
 from datetime import datetime, timezone
@@ -42,6 +43,9 @@ from settings import Settings  # noqa
 from db import SessionContext  # noqa
 from db.models import Article as ArticleRow, ReparseRefusal  # noqa
 from article import Article, REPARSE_MIN_SENTENCE_RATIO  # noqa
+from fetcher import Fetcher  # noqa
+from scrapers.default import MblScraper  # noqa
+from test_scrapers import MBL_ACCESS_BOX, MBL_SUBSCRIBER_PAGE, ROOT  # noqa
 
 URL = "https://reparse-guard.test/frett/1"
 
@@ -172,6 +176,93 @@ def test_reparse_guard():
             assert a.parse(session, force=True) is True
             row = _row(session)
             assert row.num_sentences == 1
+            assert _refusal(session) is None
+        finally:
+            session.rollback()
+
+
+def test_count_sentences_in():
+    count = Article._count_sentences_in
+    tokens = json.dumps(
+        [
+            [[{"x": "Ertu"}, {"x": "áskrifandi"}, {"x": "…"}], [{"x": "Já"}]],
+            [[{"x": "Já"}]],
+        ]
+    )
+    assert count(tokens, {}) == 0
+    assert count(None, {"Já": 1}) == 0
+    # Neither spacing nor punctuation matters
+    assert count(tokens, {Article._sentence_key(iter(["Ertu áskrifandi", "..."])): 1}) == 1
+    # A text is matched no more often than it occurs
+    assert count(tokens, {"Já": 1}) == 1
+    assert count(tokens, {"Já": 5}) == 2
+
+
+class OldMblScraper(MblScraper):
+    """MblScraper as it was when it took the subscription box for text"""
+
+    def get_content(self, soup):
+        for div in self.get_boilerplate(soup):
+            div["class"] = []
+        return super().get_content(soup)
+
+
+@pytest.mark.skipif(
+    Settings.DB_PORT == 5432,
+    reason="writes to the database; only run against a throwaway cluster",
+)
+def test_reparse_guard_boilerplate(monkeypatch):
+    """Losing a subscription box is not a degraded parse, even if the box has
+    more sentences than the article, but losing the article's own text is"""
+
+    def use_helper(helper):
+        monkeypatch.setattr(Fetcher, "helper_for", lambda session, url: helper)
+
+    with SessionContext(commit=False) as session:
+        try:
+            now = datetime.now(timezone.utc).replace(tzinfo=None)
+            session.add(
+                ArticleRow(
+                    url=URL, heading="Prófun", author="", timestamp=now,
+                    authority=1.0, scraped=now, html=MBL_SUBSCRIBER_PAGE,
+                )
+            )
+            session.flush()
+            use_helper(OldMblScraper(ROOT))
+            a = Article.load_from_url(URL, session)
+            assert a is not None
+            assert a.parse(session) is True
+            old_ns, old_np = a.num_sentences, a.num_parsed
+            # Three sentences of text, and more than that in the box
+            assert old_ns > 6 and old_np > 0
+            use_helper(MblScraper(ROOT))
+
+            # Two of the three sentences of text are gone as well:
+            # refused, although the box is accounted for
+            start = MBL_SUBSCRIBER_PAGE.index('<div class="mbl-newsitem-restricted"')
+            end = MBL_SUBSCRIBER_PAGE.index(MBL_ACCESS_BOX)
+            _set_html(session, MBL_SUBSCRIBER_PAGE[:start] + MBL_SUBSCRIBER_PAGE[end:])
+            a = Article.load_from_url(URL, session)
+            assert a is not None
+            assert a.parse(session) is False
+            assert _row(session).num_sentences == old_ns
+            assert _refusal(session) is not None
+
+            # All that is left is the box: refused
+            _set_html(session, f"<html><body>{MBL_ACCESS_BOX}</body></html>")
+            a = Article.load_from_url(URL, session)
+            assert a is not None
+            assert a.parse(session) is False
+            assert _row(session).num_sentences == old_ns
+
+            # Only the box is gone: stored, and the refusal is cleared
+            _set_html(session, MBL_SUBSCRIBER_PAGE)
+            a = Article.load_from_url(URL, session)
+            assert a is not None
+            assert a.parse(session) is True
+            row = _row(session)
+            assert row.num_sentences == 3
+            assert "áskriftarleiðirnar" not in row.tokens
             assert _refusal(session) is None
         finally:
             session.rollback()
