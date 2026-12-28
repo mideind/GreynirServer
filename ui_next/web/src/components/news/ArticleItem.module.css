@@ -1,0 +1,75 @@
+.item {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.origin {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 0 8px;
+  align-content: start;
+  padding-top: 3px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.origin img {
+  margin-top: 2px;
+}
+.origin span,
+.origin time {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+.item h3 {
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.item h3 a {
+  text-decoration: none;
+}
+.item h3 a:visited {
+  color: var(--soft);
+}
+.item h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+}
+.item p {
+  max-width: 62ch;
+  margin-top: 6px;
+  font: 400 17px/1.45 var(--read);
+  color: var(--soft);
+}
+.also {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 2px solid var(--link-line);
+  font-size: 14px;
+}
+.also b {
+  font-weight: 600;
+}
+.also span {
+  color: var(--soft);
+}
+
+@media (max-width: 640px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .origin {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .origin img {
+    margin: 0;
+  }
+}

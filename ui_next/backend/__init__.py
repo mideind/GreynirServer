@@ -1,0 +1,35 @@
+"""
+
+    Greynir: Natural language processing for Icelandic
+
+    Back end of the UI prototype ("ui-next")
+
+    A read-only JSON API over the articles, names and words that Greynir has
+    collected, and over its parser. It shares the database models, the tree
+    code and the parser with the current site, but none of its routes.
+
+    Importing this package prepares the environment that those shared modules
+    expect. It must therefore happen before any of them is imported.
+
+"""
+
+import os
+import sys
+
+BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# Greynir's modules live in the repository root and read files relative to it
+os.chdir(BASE)
+if BASE not in sys.path:
+    sys.path.insert(0, BASE)
+
+# This must be set before the first database connection is made. libpq passes
+# these options on to the server, which then rejects any INSERT/UPDATE/DELETE/DDL,
+# so that the prototype is safe to run next to the production database.
+os.environ["PGOPTIONS"] = (
+    "-c default_transaction_read_only=on -c statement_timeout=12000"
+)
+
+from settings import Settings  # noqa: E402
+
+Settings.read(os.path.join("config", "Greynir.conf"))

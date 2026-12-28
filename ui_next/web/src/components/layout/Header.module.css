@@ -1,0 +1,67 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 72px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: 28px;
+}
+.brand {
+  flex: none;
+}
+.brand img {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+.menu {
+  display: flex;
+  gap: 22px;
+  margin-right: auto;
+}
+.menu a {
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.menu a[aria-current] {
+  border-color: var(--blue-mark);
+}
+.theme {
+  margin: 0 -10px 0 -18px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+}
+.theme svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    height: auto;
+    padding-inline: 18px;
+    padding-top: 12px;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .menu {
+    order: 9;
+    gap: 20px;
+    width: 100%;
+  }
+  .theme {
+    margin: 0 -10px 0 0;
+  }
+}

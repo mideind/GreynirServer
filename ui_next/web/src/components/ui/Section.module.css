@@ -1,0 +1,10 @@
+.title {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.tinted {
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--panel);
+}

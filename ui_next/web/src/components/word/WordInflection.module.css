@@ -1,0 +1,27 @@
+.inflection {
+  margin-top: 4px;
+}
+.comparison {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.comparison span {
+  margin-right: 8px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.fold {
+  margin-top: 12px;
+}
+.fold[open] {
+  margin-bottom: 22px;
+}
+.fold summary {
+  font-size: 15px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.fold summary:hover {
+  color: var(--link);
+}

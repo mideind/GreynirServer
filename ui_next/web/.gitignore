@@ -1,0 +1,5 @@
+node_modules
+dist
+
+# The repository's own .gitignore leaves these out
+!package.json

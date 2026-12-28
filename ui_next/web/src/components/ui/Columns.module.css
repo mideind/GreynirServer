@@ -1,0 +1,28 @@
+.columns {
+  display: grid;
+  gap: 64px;
+}
+.columns[data-second='narrow'] {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.columns[data-second='wide'] {
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 44px;
+}
+.columns[data-second='equal'] {
+  grid-template-columns: 1fr 1fr;
+  gap: 72px;
+}
+.column {
+  min-width: 0;
+}
+.column > * + * {
+  margin-top: 44px;
+}
+
+@media (max-width: 960px) {
+  .columns[data-second] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+}

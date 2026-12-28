@@ -1,0 +1,274 @@
+/* The JSON that the Python server returns, see ui_next/backend/api.py */
+
+export type NameKind = 'person' | 'place' | 'entity'
+
+export type Case = 'nf' | 'þf' | 'þgf' | 'ef'
+
+export type TokenKind =
+  | 'PUNCTUATION'
+  | 'TIME'
+  | 'DATE'
+  | 'YEAR'
+  | 'NUMBER'
+  | 'WORD'
+  | 'TELNO'
+  | 'PERCENT'
+  | 'URL'
+  | 'ORDINAL'
+  | 'TIMESTAMP'
+  | 'CURRENCY'
+  | 'AMOUNT'
+  | 'PERSON'
+  | 'EMAIL'
+  | 'ENTITY'
+  | 'UNKNOWN'
+  | 'DATEABS'
+  | 'DATEREL'
+  | 'TIMESTAMPABS'
+  | 'TIMESTAMPREL'
+  | 'MEASUREMENT'
+  | 'NUMWLETTER'
+  | 'DOMAIN'
+  | 'HASHTAG'
+  | 'MOLECULE'
+  | 'SSN'
+  | 'USERNAME'
+  | 'SERIALNUMBER'
+  | 'COMPANY'
+
+export interface Source {
+  domain: string
+  name: string
+}
+
+/** Something that can be chosen from a list, with its label in the grammatical case that fits */
+export interface Choice {
+  id: string
+  label: string
+}
+
+/* ---- Texts ---- */
+
+export interface Word {
+  /** Compounds that the parser put together itself have hyphens at their joints */
+  lemma: string
+  /** BÍN's word category, e.g. kk, kvk, hk, so, lo */
+  category: string
+  /** BÍN's tag for the exact form that the parser settled on, e.g. NFETgr */
+  tag: string
+}
+
+export interface Token {
+  text: string
+  kind: TokenKind
+  spaceBefore?: true
+  /** The grammar terminal that the token matched, e.g. no_et_nf_kk. Absent if the sentence didn't parse. */
+  terminal?: string
+  word?: Word
+  /** The meaning of numbers, amounts and the like. Its form depends on the kind. */
+  value?: unknown
+  isPlace?: true
+  /** The word is distinctive enough to be worth looking up in the news */
+  inNews?: true
+}
+
+/** A phrase in a sentence tree. Its leaves are indices into the sentence's tokens. */
+export interface Phrase {
+  tag: string
+  name: string
+  first: number
+  last: number
+  children: (Phrase | number)[]
+}
+
+export interface Sentence {
+  tokens: Token[]
+  /** Null if the parser found no complete analysis */
+  tree: Phrase | null
+}
+
+export interface TextDocument {
+  paragraphs: Sentence[][]
+}
+
+/* ---- Articles ---- */
+
+export interface ArticleLink {
+  id: string
+  heading: string
+  /** ISO 8601, in UTC */
+  published: string
+  source: Source
+}
+
+export interface NameLink {
+  kind: NameKind
+  name: string
+}
+
+export interface ArticleSummary extends ArticleLink {
+  excerpt: string
+  names: NameLink[]
+  /** Coverage of the same story by other sources */
+  also: ArticleLink[]
+}
+
+export interface Article extends ArticleLink, TextDocument {
+  url: string
+  author: string
+  topics: Choice[]
+  people: string[]
+  places: string[]
+  entities: string[]
+  summary: string | null
+  similar: ArticleLink[]
+}
+
+export interface FeedFilters {
+  topics: Choice[]
+  sources: Choice[]
+}
+
+export interface FeedQuery {
+  topic?: string
+  source?: string
+  name?: string
+  /** A cursor from FeedPage.next */
+  before?: string
+}
+
+export interface FeedPage {
+  items: ArticleSummary[]
+  next: string | null
+}
+
+/* ---- People, places, entities and words ---- */
+
+export interface Location {
+  lat: number
+  lon: number
+}
+
+export interface NameCount {
+  name: string
+  count: number
+}
+
+export interface PlaceCount extends NameCount, Location {}
+
+export interface Places {
+  iceland: PlaceCount[]
+  abroad: NameCount[]
+}
+
+export interface WordCount {
+  lemma: string
+  category: string
+  count: number
+}
+
+export interface Trending {
+  people: NameCount[]
+  places: Places
+}
+
+export interface Overview extends Trending {
+  words: WordCount[]
+}
+
+export interface WeekCount {
+  start: string
+  count: number
+}
+
+export interface Mentions {
+  total: number
+  /** A year, or eight weeks for the most common names and words */
+  weeks: WeekCount[]
+  articles: ArticleSummary[]
+  /** People who are often in the same articles */
+  related: NameCount[]
+}
+
+export interface Title {
+  title: string
+  count: number
+  last: string
+}
+
+export interface Definition {
+  verb: string
+  definition: string
+}
+
+export interface NameSubject extends NameLink {
+  mentions: Mentions
+  titles: Title[]
+  definitions: Definition[]
+  location: Location | null
+}
+
+export interface WordSubject {
+  lemma: string
+  category: string
+  categoryName: string
+  mentions: Mentions
+  inflection: Inflection
+}
+
+/* ---- Inflection ---- */
+
+export interface InflectedForm {
+  /** BÍN's tag. It tells apart forms that are spelled alike. */
+  tag: string
+  form: string
+}
+
+export interface InflectionRow {
+  label: string
+  /** One cell for each column, with alternative forms side by side */
+  cells: InflectedForm[][]
+}
+
+export interface InflectionTable {
+  title: string
+  /** The group that a less common table belongs to */
+  group: string | null
+  columns: string[]
+  rows: InflectionRow[]
+}
+
+export interface Inflection {
+  binId: number | null
+  /** The word in BÍN that a compound was inflected like, if the compound isn't there itself */
+  pattern: string | null
+  /** How an adjective compares. Its forms are all in the other tables too. */
+  comparison: InflectionTable | null
+  tables: InflectionTable[]
+}
+
+/* ---- Search and quiz ---- */
+
+export type SearchTarget =
+  | { type: 'article'; id: string }
+  | { type: 'name'; kind: NameKind; name: string }
+  | { type: 'word'; category: string; lemma: string }
+
+export interface SearchHit {
+  label: string
+  detail: string
+  target: SearchTarget
+}
+
+export interface SearchGroup {
+  label: string
+  hits: SearchHit[]
+}
+
+export interface QuizQuestion {
+  sentence: Sentence
+  /** Index of the word to ask about */
+  token: number
+  answer: Case
+  article: ArticleLink
+}

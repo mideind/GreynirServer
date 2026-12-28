@@ -1,0 +1,99 @@
+.button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 15px;
+  color: var(--soft);
+}
+.button:hover {
+  border-color: var(--link-line);
+}
+.button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.button kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 500 12px var(--ui);
+}
+
+.dialog {
+  width: min(640px, 94vw);
+  margin-top: 10vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 24px 60px #0c1a3340;
+}
+.dialog::backdrop {
+  background: #0c1a3373;
+}
+.input {
+  width: 100%;
+  padding: 18px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  outline: 0;
+  background: none;
+  font-size: 19px;
+}
+/* The cursor is enough: there is nothing else in the dialog to type in */
+.input:focus-visible {
+  outline: 0;
+}
+.results {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 6px 0;
+}
+.results:empty {
+  display: none;
+}
+.results h3 {
+  padding: 12px 20px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.results p {
+  padding: 14px 20px;
+  color: var(--soft);
+}
+.results a {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 20px;
+  text-decoration: none;
+}
+.results a:hover,
+.results a[data-selected='true'] {
+  background: var(--pale);
+  color: inherit;
+}
+.results a span {
+  font-size: 14px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .button span,
+  .button kbd {
+    display: none;
+  }
+}

@@ -1,0 +1,23 @@
+.button {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 9px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:hover {
+  border-color: var(--blue-mark);
+  color: var(--link);
+}
+.primary {
+  background: #0056e0;
+  border-color: #0056e0;
+  color: #fff;
+}
+.primary:hover {
+  background: #0047bd;
+  color: #fff;
+}

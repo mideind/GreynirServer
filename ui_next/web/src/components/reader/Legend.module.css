@@ -1,0 +1,26 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.legend button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+}
+.legend button:hover {
+  background: var(--panel);
+}
+.legend button[aria-pressed='true'] {
+  border-color: var(--colour);
+  background: var(--panel);
+}
+.legend small {
+  color: var(--soft);
+}

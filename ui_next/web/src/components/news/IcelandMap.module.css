@@ -1,0 +1,24 @@
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+.map path {
+  fill: var(--pale);
+}
+/* Larger than the dot, to be easier to hit */
+.target {
+  fill: transparent;
+}
+.dot {
+  fill: var(--blue-mark);
+  fill-opacity: 0.8;
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.map a:hover .dot,
+.map a:focus .dot {
+  fill: var(--ink);
+  fill-opacity: 1;
+}

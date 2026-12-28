@@ -1,0 +1,24 @@
+.list {
+  margin-top: 12px;
+}
+.list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 5px 0 7px;
+  font-size: 15px;
+  text-decoration: none;
+}
+.list b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+}
+.list i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--blue-mark);
+}
+.list a:hover i {
+  background: var(--ink);
+}

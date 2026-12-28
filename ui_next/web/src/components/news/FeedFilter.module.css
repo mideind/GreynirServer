@@ -1,0 +1,115 @@
+.sentence {
+  max-width: 24em;
+  margin: 12px 0 40px;
+  font-size: clamp(28px, 4.2vw, 46px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+}
+.blank,
+.name {
+  border-bottom: 3px solid var(--blue-mark);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--link);
+}
+.name a {
+  margin-left: 0.2em;
+  color: var(--soft);
+  text-decoration: none;
+}
+.blank {
+  appearance: none;
+  field-sizing: content;
+  max-width: 100%;
+  padding: 0 0.7em 0 0;
+  border-width: 0 0 3px;
+  border-radius: 0;
+  letter-spacing: inherit;
+  cursor: pointer;
+  /* An arrowhead made of two triangles */
+  background:
+    linear-gradient(45deg, transparent 50%, var(--blue-mark) 50%) right 9px top 60% / 8px 8px
+      no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--blue-mark) 50%) right 1px top 60% / 8px 8px
+      no-repeat;
+}
+.blank option {
+  background: var(--bg);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+/* Where the browser lets us style the menu itself (Chrome and Edge 135+), do so;
+   elsewhere the plain native menu remains, with the same behaviour */
+@supports (appearance: base-select) {
+  .blank,
+  .blank::picker(select) {
+    appearance: base-select;
+  }
+  .blank {
+    display: inline-flex;
+    align-items: baseline;
+    min-block-size: 0;
+    min-inline-size: 0;
+    vertical-align: baseline;
+  }
+  .blank::picker-icon {
+    display: none;
+  }
+  .blank:open {
+    border-bottom-color: var(--ink);
+  }
+  .blank::picker(select) {
+    min-width: 250px;
+    max-height: min(480px, 65vh);
+    margin-top: 10px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow:
+      0 18px 48px #0c1a3330,
+      0 2px 6px #0c1a331a;
+  }
+  .blank option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    min-block-size: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: none;
+    font: 500 17px/1.35 var(--ui);
+    cursor: pointer;
+  }
+  .blank option + option {
+    margin-top: 2px;
+  }
+  .blank option:hover,
+  .blank option:focus-visible {
+    outline: 0;
+    background: var(--panel);
+  }
+  .blank option:checked {
+    background: var(--pale);
+    font-weight: 650;
+    color: var(--link);
+  }
+  .blank option::checkmark {
+    content: '';
+    order: 1;
+    width: 6px;
+    height: 12px;
+    margin-right: 4px;
+    border: solid var(--blue-mark);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-2px, -2px);
+  }
+}

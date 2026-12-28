@@ -1,0 +1,53 @@
+.header h1 {
+  margin: 14px 0;
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: 720;
+  line-height: 1.09;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.author {
+  font-size: 15px;
+  color: var(--soft);
+}
+.note {
+  max-width: 52em;
+  margin-top: 32px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.summary {
+  margin: 8px 0;
+  font: 400 18px/1.5 var(--read);
+}
+.names h3 {
+  margin: 14px 0 -5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.similar li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.similar a {
+  font-weight: 550;
+  text-decoration: none;
+}
+.similar span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--soft);
+}

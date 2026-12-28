@@ -1,0 +1,13 @@
+.list {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.list li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.list span {
+  display: block;
+  font-size: 13px;
+  color: var(--soft);
+}

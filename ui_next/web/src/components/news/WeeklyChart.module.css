@@ -1,0 +1,27 @@
+.chart {
+  display: flex;
+  gap: 2px;
+  height: 120px;
+  margin-top: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.chart span {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+}
+.chart i {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--blue-mark);
+}
+.chart span:hover i {
+  background: var(--ink);
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--soft);
+}

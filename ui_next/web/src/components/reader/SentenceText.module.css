@@ -1,0 +1,29 @@
+.word {
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+}
+.word[data-line] {
+  background: color-mix(in srgb, var(--colour) 10%, transparent);
+}
+.word:hover {
+  background: var(--pale);
+}
+.word[data-dimmed] {
+  color: var(--soft);
+}
+/* The frame is drawn outside the word, so that the text doesn't shift */
+.word[data-selected] {
+  background: var(--pale);
+  color: inherit;
+  box-shadow:
+    0 0 0 1.5px var(--pale),
+    0 0 0 3px var(--blue-mark);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    transition: background-color 0.12s;
+  }
+}

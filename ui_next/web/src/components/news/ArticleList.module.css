@@ -1,0 +1,10 @@
+.title {
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.empty {
+  padding: 28px 0;
+  color: var(--soft);
+}
