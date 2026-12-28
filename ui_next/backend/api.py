@@ -11,7 +11,8 @@ from datetime import datetime
 from flask import Blueprint, abort, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
-from . import BASE, documents, feed, inflection, quiz, search, subjects
+from . import BASE, documents, feed, inflection, questions, quiz, search, subjects
+from .common import clean
 
 MAX_ANALYSIS_CHARS = 1200
 
@@ -99,6 +100,19 @@ def post_analysis() -> Any:
     if not txt or len(txt) > MAX_ANALYSIS_CHARS:
         abort(400)
     return jsonify(documents.analyse(txt))
+
+
+@api.post("/answers")
+def post_answer() -> Any:
+    """A POST, since crawlers that follow links must not be able to ask"""
+    question = clean(str((request.get_json(silent=True) or {}).get("question", "")))
+    question = question.rstrip("?.! ")
+    if not question or len(question) > questions.MAX_QUESTION_CHARS:
+        abort(400)
+    try:
+        return jsonify(questions.ask(question, visitor=request.remote_addr or ""))
+    except questions.TooManyQuestions:
+        abort(429)
 
 
 @api.get("/quiz")

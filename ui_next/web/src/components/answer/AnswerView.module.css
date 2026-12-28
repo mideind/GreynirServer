@@ -1,0 +1,46 @@
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+  max-width: 780px;
+  margin-bottom: 40px;
+  padding: 24px;
+  border-left: 4px solid var(--blue-mark);
+  border-radius: 0 12px 12px 0;
+  background: var(--panel);
+}
+.answer[data-origin='greynir'] {
+  border-color: var(--grey-mark);
+}
+.answer[data-origin='gpt'] {
+  border-color: var(--amber-mark);
+}
+.answer > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.text {
+  font: 400 25px/1.4 var(--read);
+}
+.text::first-letter {
+  text-transform: uppercase;
+}
+.origin {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.action {
+  margin-top: 18px;
+}
+.alternatives {
+  margin-top: 6px;
+}
+.alternatives li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.alternatives li::first-letter {
+  text-transform: uppercase;
+}

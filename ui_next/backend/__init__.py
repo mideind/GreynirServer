@@ -16,6 +16,8 @@
 import os
 import sys
 
+from dotenv import load_dotenv
+
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Greynir's modules live in the repository root and read files relative to it
@@ -29,6 +31,9 @@ if BASE not in sys.path:
 os.environ["PGOPTIONS"] = (
     "-c default_transaction_read_only=on -c statement_timeout=12000"
 )
+
+# The key for GPT is kept here. This must also come before the modules that use it.
+load_dotenv(os.path.join(BASE, ".env"))
 
 from settings import Settings  # noqa: E402
 

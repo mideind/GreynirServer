@@ -1,5 +1,5 @@
 /* What a token is: its word class, case and other features, in words */
-import type { Case, Token, TokenKind } from '@/api/types'
+import type { Case, NameLink, TextDocument, Token, TokenKind } from '@/api/types'
 import { formatNumber } from '@/utils/format'
 import { parseTerminal } from './terminal'
 import {
@@ -81,6 +81,17 @@ export function highlightOf(token: Token): Highlight | null {
 export function nameOf(token: Token): string {
   if (token.kind === 'PERSON') return typeof token.value === 'string' ? token.value : token.text
   return token.word?.lemma ?? token.text
+}
+
+/** The people, places and other names in a text, each of them once */
+export function namesIn({ paragraphs }: TextDocument): NameLink[] {
+  const names = new Map<string, NameLink>()
+  for (const { tokens } of paragraphs.flat())
+    for (const token of tokens) {
+      const kind = highlightOf(token)
+      if (kind && kind !== 'number') names.set(nameOf(token), { kind, name: nameOf(token) })
+    }
+  return [...names.values()]
 }
 
 /** Grammatical features by name, e.g. Fall: nefnifall */

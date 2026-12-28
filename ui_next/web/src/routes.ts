@@ -20,6 +20,7 @@ export const ROUTES = {
   entity: `/${NAME_SLUGS.entity}/*`,
   word: '/ord/:category/*',
   grammar: '/malfraedi',
+  answer: '/spurning',
 }
 
 export function feedPath(query: FeedQuery = {}): string {
@@ -49,6 +50,18 @@ export const namePath = (kind: NameKind, name: string) =>
 /** BÍN's id singles out one of several words that are spelled alike */
 export const wordPath = (category: string, lemma: string, binId?: number | null) =>
   `/ord/${category}/${encodeURIComponent(lemma)}` + (binId ? '?bin=' + binId : '')
+
+export const questionFrom = (params: URLSearchParams) => params.get('q')?.trim() ?? ''
+
+export const answerPath = (question: string) =>
+  ROUTES.answer + '?' + new URLSearchParams({ q: question }).toString()
+
+/** Goes with a link to an answer when the user has asked for it. Without it, as when the
+    address was shared, the page waits for the user to press a button. */
+export const ASKED = { asked: true }
+
+export const isAsked = (state: unknown) =>
+  typeof state === 'object' && state !== null && 'asked' in state && state.asked === true
 
 export const quizPath = ROUTES.grammar + '#aefa'
 

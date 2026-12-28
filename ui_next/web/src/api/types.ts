@@ -267,6 +267,31 @@ export interface Inflection {
   tables: InflectionTable[]
 }
 
+/* ---- Questions ---- */
+
+/** What an answer is based on: the news, one of Greynir's other sources, or a language model */
+export type AnswerOrigin = 'news' | 'greynir' | 'gpt'
+
+export interface Answer extends TextDocument {
+  origin: AnswerOrigin
+  /** Where Greynir looked the answer up, if known */
+  source: string | null
+  text: string
+  /** Who or what the answer is about, if it comes from the news */
+  name: NameLink | null
+  photo: Photo | null
+  /** Other answers that have been seen in the news */
+  alternatives: { text: string; name: NameLink | null }[]
+  /** The news that the answer is from */
+  articles: ArticleLink[]
+}
+
+export interface QuestionResult {
+  /** With capital letters and a question mark where they belong */
+  question: string
+  answer: Answer | null
+}
+
 /* ---- Search and quiz ---- */
 
 export type SearchTarget =

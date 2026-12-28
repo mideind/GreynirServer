@@ -3,8 +3,17 @@ import type { Inflection, InflectionTable, Phrase, Sentence, Token } from '@/api
 import { placePhrases } from './diagram'
 import { explain } from './explain'
 import { comparedForms, findOwnForm, taggedWord } from './inflection'
+import { looksLikeQuestion } from './question'
 import { parseTerminal } from './terminal'
-import { caseOf, describeToken, featuresOf, highlightOf, wordClassName, wordClassOf } from './token'
+import {
+  caseOf,
+  describeToken,
+  featuresOf,
+  highlightOf,
+  namesIn,
+  wordClassName,
+  wordClassOf,
+} from './token'
 import { phraseInfo } from './vocabulary'
 
 const word = (
@@ -191,4 +200,32 @@ describe('diagram', () => {
     expect(phraseInfo('NP-ADDR')).toBe(phraseInfo('NP'))
     expect(phraseInfo('XYZ').description).toBe('')
   })
+})
+
+describe('names in a text', () => {
+  it('are in the nominative and listed once', () => {
+    const ragnar: Token = { text: 'Ragnars', kind: 'PERSON', value: 'Ragnar Bragason' }
+    const year: Token = { text: '1969', kind: 'YEAR' }
+    const paragraphs = [[{ tokens: [ragnar, year, ragnar], tree: null }]]
+    expect(namesIn({ paragraphs })).toEqual([{ kind: 'person', name: 'Ragnar Bragason' }])
+  })
+})
+
+describe('questions', () => {
+  it.each([
+    'Hver er forseti Íslands',
+    'hvað er klukkan',
+    'Af hverju er himinninn blár?',
+    'Er rigning á Akureyri',
+    'Reykjavík eða Akureyri?',
+  ])('recognizes "%s"', (text) => expect(looksLikeQuestion(text)).toBe(true))
+  it.each([
+    'hver',
+    'hver ',
+    'hestur',
+    'forseti Íslands',
+    'á morgun',
+    'Hvergerðingar unnu leikinn',
+    '',
+  ])('does not take "%s" for one', (text) => expect(looksLikeQuestion(text)).toBe(false))
 })

@@ -10,6 +10,7 @@ import type {
   NameKind,
   NameSubject,
   Overview,
+  QuestionResult,
   QuizQuestion,
   SearchGroup,
   TextDocument,
@@ -75,6 +76,16 @@ export const searchQuery = (text: string) =>
   queryOptions({
     queryKey: ['search', text],
     queryFn: ({ signal }) => get<SearchGroup[]>(['search'], { q: text }, signal),
+  })
+
+/** Asking can cost money, so it is never repeated without the user's asking for it */
+export const answerQuery = (question: string) =>
+  queryOptions({
+    queryKey: ['answer', question],
+    queryFn: () => post<QuestionResult>(['answers'], { question }),
+    staleTime: Infinity,
+    gcTime: 60 * 60 * 1000,
+    retry: false,
   })
 
 /** Every round is a new question, so rounds must have different numbers */

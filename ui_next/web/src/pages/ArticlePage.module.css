@@ -31,19 +31,6 @@
   font-weight: 600;
   color: var(--soft);
 }
-.similar li {
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
-  line-height: 1.35;
-}
-.similar a {
-  font-weight: 550;
-  text-decoration: none;
-}
-.similar span {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--soft);
+.summary {
+  margin-top: 24px;
 }

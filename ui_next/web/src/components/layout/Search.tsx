@@ -4,11 +4,34 @@ import type { KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { searchQuery } from '@/api/queries'
 import type { SearchHit } from '@/api/types'
-import { targetPath } from '@/routes'
+import { looksLikeQuestion } from '@/grammar/question'
+import { ASKED, answerPath, targetPath } from '@/routes'
 import { useDebounced } from '@/utils/useDebounced'
 import styles from './Search.module.css'
 
 const MIN_LENGTH = 2
+
+/** A line to choose in the dialog */
+interface Option {
+  to: string
+  label: string
+  detail: string
+  /** Goes with the navigation, see ASKED */
+  state?: typeof ASKED
+}
+
+const hitOption = ({ label, detail, target }: SearchHit): Option => ({
+  to: targetPath(target),
+  label,
+  detail,
+})
+
+const questionOption = (question: string): Option => ({
+  to: answerPath(question),
+  label: `Spyrja Greyni: „${question}“`,
+  detail: '',
+  state: ASKED,
+})
 
 /** The button in the header, and the dialog that it opens. "/" and Ctrl+K open it too. */
 export function Search() {
@@ -41,7 +64,7 @@ export function Search() {
           <circle cx="8.5" cy="8.5" r="5.5" />
           <path d="m13 13 4.5 4.5" />
         </svg>
-        <span>Leita að fólki, stöðum, orðum</span>
+        <span>Leita eða spyrja</span>
         <kbd>/</kbd>
       </button>
       {/* A click that reaches the dialog itself is on the backdrop; Esc closes it too */}
@@ -75,19 +98,23 @@ function SearchForm({ inputRef, onDone }: FormProps) {
     enabled: isActive,
     placeholderData: keepPreviousData,
   })
-  const groups = isActive && data ? data : []
-  const hits = groups.flatMap((group) => group.hits)
+  const question = looksLikeQuestion(text) ? questionOption(text.trim()) : null
+  const groups = (isActive && data ? data : []).map(({ label, hits }) => ({
+    label,
+    options: hits.map(hitOption),
+  }))
+  const options = [...(question ? [question] : []), ...groups.flatMap((group) => group.options)]
 
   const onKeyDown = (e: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-    const hit = hits[selected]
-    if (step && hits.length) {
+    const option = options[selected]
+    if (step && options.length) {
       e.preventDefault()
-      setSelected((selected + step + hits.length) % hits.length)
-    } else if (e.key === 'Enter' && hit) {
+      setSelected((selected + step + options.length) % options.length)
+    } else if (e.key === 'Enter' && option) {
       e.preventDefault()
       onDone()
-      void navigate(targetPath(hit.target))
+      void navigate(option.to, { state: option.state })
     }
   }
 
@@ -98,28 +125,35 @@ function SearchForm({ inputRef, onDone }: FormProps) {
         type="search"
         className={styles.input}
         value={text}
-        placeholder="Nafn, staður, orð eða „forseti Íslands“"
+        placeholder="Nafn, staður, orð eða spurning"
         autoComplete="off"
         spellCheck={false}
-        aria-label="Leitarorð"
+        aria-label="Leitarorð eða spurning"
         onKeyDown={onKeyDown}
         onChange={(e) => {
           setText(e.target.value)
           setSelected(0)
         }}
       />
-      {isActive && (
+      {(isActive || question) && (
         <div className={styles.results} aria-live="polite">
+          {question && (
+            <OptionLink
+              option={question}
+              isSelected={question === options[selected]}
+              onClick={onDone}
+            />
+          )}
           {isError && <p>Leitin svaraði ekki. Reyndu aftur.</p>}
-          {data && !groups.length && <p>Ekkert fannst fyrir „{query}“.</p>}
+          {data && !options.length && <p>Ekkert fannst fyrir „{query}“.</p>}
           {groups.map((group) => (
             <div key={group.label}>
               <h3>{group.label}</h3>
-              {group.hits.map((hit) => (
-                <Hit
-                  key={targetPath(hit.target)}
-                  hit={hit}
-                  isSelected={hit === hits[selected]}
+              {group.options.map((option) => (
+                <OptionLink
+                  key={option.to}
+                  option={option}
+                  isSelected={option === options[selected]}
                   onClick={onDone}
                 />
               ))}
@@ -131,21 +165,27 @@ function SearchForm({ inputRef, onDone }: FormProps) {
   )
 }
 
-interface HitProps {
-  hit: SearchHit
+interface OptionLinkProps {
+  option: Option
   isSelected: boolean
   onClick: () => void
 }
 
-function Hit({ hit, isSelected, onClick }: HitProps) {
+function OptionLink({ option, isSelected, onClick }: OptionLinkProps) {
   const link = useRef<HTMLAnchorElement>(null)
   useEffect(() => {
     if (isSelected) link.current?.scrollIntoView({ block: 'nearest' })
   }, [isSelected])
   return (
-    <Link ref={link} to={targetPath(hit.target)} data-selected={isSelected} onClick={onClick}>
-      {hit.label}
-      <span>{hit.detail}</span>
+    <Link
+      ref={link}
+      to={option.to}
+      state={option.state}
+      data-selected={isSelected}
+      onClick={onClick}
+    >
+      {option.label}
+      {option.detail && <span>{option.detail}</span>}
     </Link>
   )
 }

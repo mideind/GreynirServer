@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { articleQuery } from '@/api/queries'
 import type { Article, NameKind } from '@/api/types'
+import { ArticleLinks } from '@/components/news/ArticleLinks'
 import { LinkList } from '@/components/news/LinkList'
 import { nameItem } from '@/components/news/linkItems'
 import { SourceIcon } from '@/components/news/SourceIcon'
@@ -9,21 +10,36 @@ import { Summary } from '@/components/news/Summary'
 import { Reader } from '@/components/reader/Reader'
 import { PageTitle } from '@/components/ui/PageHeading'
 import { Section } from '@/components/ui/Section'
-import { articlePath, feedPath } from '@/routes'
+import { feedPath } from '@/routes'
 import { formatDay, formatTime } from '@/utils/format'
+import { useIsNarrow } from '@/utils/useIsNarrow'
 import styles from './ArticlePage.module.css'
 
 export function ArticlePage() {
   const { id = '' } = useParams()
   const { data: article } = useSuspenseQuery(articleQuery(id))
+  // On small screens the aside is below the text, which is far to go for those who
+  // can't read it and need the summary in their own language
+  const isSummaryFirst = useIsNarrow()
+  const summary = <Summary summaries={article.summaries} />
   return (
     <>
       <PageTitle>{article.heading}</PageTitle>
       <Reader
         document={article}
-        header={<ArticleHeader article={article} />}
+        header={
+          <>
+            <ArticleHeader article={article} />
+            {isSummaryFirst && <div className={styles.summary}>{summary}</div>}
+          </>
+        }
         footer={<ParsingNote article={article} />}
-        aside={<ArticleAside article={article} />}
+        aside={
+          <>
+            {!isSummaryFirst && summary}
+            <ArticleAside article={article} />
+          </>
+        }
       />
     </>
   )
@@ -71,7 +87,7 @@ function ParsingNote({ article }: { article: Article }) {
 const MAX_NAMES = 12
 
 function ArticleAside({ article }: { article: Article }) {
-  const { summaries, people, places, entities, similar } = article
+  const { people, places, entities, similar } = article
   const groups: { title: string; kind: NameKind; names: string[] }[] = [
     { title: 'Fólk', kind: 'person', names: people },
     { title: 'Staðir', kind: 'place', names: places },
@@ -80,7 +96,6 @@ function ArticleAside({ article }: { article: Article }) {
   const mentioned = groups.filter(({ names }) => names.length)
   return (
     <>
-      <Summary summaries={summaries} />
       {mentioned.length > 0 && (
         <Section title="Koma við sögu">
           {mentioned.map(({ title, kind, names }) => (
@@ -93,16 +108,7 @@ function ArticleAside({ article }: { article: Article }) {
       )}
       {similar.length > 0 && (
         <Section title="Svipaðar fréttir">
-          <ul className={styles.similar}>
-            {similar.map(({ id, heading, source, published }) => (
-              <li key={id}>
-                <Link to={articlePath(id)}>{heading}</Link>
-                <span>
-                  {source.name}, {formatDay(published).toLowerCase()}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ArticleLinks articles={similar} />
         </Section>
       )}
     </>
