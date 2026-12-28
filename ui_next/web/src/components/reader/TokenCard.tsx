@@ -107,7 +107,7 @@ function Brief({ kind, name }: NameLink) {
       {photo && <PersonPhoto name={name} photo={photo} />}
       {facts.length > 0 && (
         <div>
-          <Muted>Í fréttum er sagt um {name}:</Muted>
+          <Muted>{kind === 'person' ? 'Titlar' : 'Lýsingar'} í fréttum:</Muted>
           <FactList facts={facts.map((text) => ({ text }))} />
         </div>
       )}

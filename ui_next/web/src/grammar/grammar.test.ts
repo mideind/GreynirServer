@@ -105,6 +105,11 @@ describe('tokens', () => {
       ['Greinir', 'með greini'],
     ])
   })
+  it('gives the full name of a person in the nominative', () => {
+    const ragnar: Token = { text: 'Ragnars', kind: 'PERSON', value: 'Ragnar Bragason' }
+    expect(describeToken(ragnar)).toEqual([['Grunnmynd', 'Ragnar Bragason']])
+    expect(describeToken({ ...ragnar, text: 'Ragnar Bragason' })).toEqual([])
+  })
   it('does not give prepositions the case that they govern', () => {
     expect(describeToken(preposition)).toEqual([])
   })

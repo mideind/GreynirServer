@@ -124,7 +124,8 @@ export function describeToken(token: Token): [label: string, value: string][] {
   const facts: [string, string][] = []
   const value = valueText(token)
   if (value) facts.push(['Gildi', value])
-  const lemma = plainLemma(token.word?.lemma ?? '')
+  // Names of people aren't in the dictionary, but we know their nominative
+  const lemma = token.kind === 'PERSON' ? nameOf(token) : plainLemma(token.word?.lemma ?? '')
   if (lemma && lemma !== token.text) facts.push(['Grunnmynd', lemma])
   const features = featuresOf(token)
   for (const feature of FEATURES) {
