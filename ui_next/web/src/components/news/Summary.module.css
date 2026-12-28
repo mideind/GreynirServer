@@ -1,0 +1,7 @@
+.languages {
+  margin-top: 8px;
+}
+.text {
+  margin: 8px 0;
+  font: 400 18px/1.5 var(--read);
+}

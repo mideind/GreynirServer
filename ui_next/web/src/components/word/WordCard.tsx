@@ -65,7 +65,7 @@ export function WordCard({
         </dl>
       )}
       {explanation && <p className={styles.explanation}>{explanation}</p>}
-      {children}
+      {children && <div className={styles.extras}>{children}</div>}
       {inflection && <WordInflection inflection={inflection} own={ownForm} gender={gender} />}
       {actions && <div className={styles.actions}>{actions}</div>}
     </section>

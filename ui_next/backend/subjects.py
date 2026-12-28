@@ -8,6 +8,8 @@ from datetime import timedelta
 
 from sqlalchemy.exc import OperationalError
 
+from images import get_image_url
+
 from .common import TOWNS, cached, clean, iso, rows, utcnow
 from .feed import FEED_COLS, make_items
 from .inflection import CATEGORY_NAMES, inflection
@@ -230,6 +232,18 @@ def definitions_of(name: str) -> List[Dict[str, Any]]:
     return [dict(verb=r.verb, definition=r.definition) for r in res]
 
 
+def photo_of(name: str) -> Optional[Dict[str, Any]]:
+    """A photo that the current site has already found by searching for the name.
+    Photos that users have reported as wrong are skipped."""
+    # cache_only: never search anew, which costs money and writes to the database
+    img = get_image_url(name, thumb=True, cache_only=True)
+    if img is None or not img.link.startswith(("https://", "http://")):
+        return None
+    return dict(
+        url=img.src, width=img.width, height=img.height, page=img.link, site=img.origin
+    )
+
+
 def location_of(name: str) -> Optional[Dict[str, float]]:
     """The coordinates of a place, if it is in Iceland"""
     if name in TOWNS:
@@ -249,19 +263,21 @@ def name_subject(kind: str, name: str) -> Dict[str, Any]:
         kind=kind,
         name=name,
         mentions=mentions(kind, name, ""),
+        photo=photo_of(name) if kind == "person" else None,
         titles=titles_of(name) if kind == "person" else [],
         definitions=definitions_of(name) if kind == "entity" else [],
         location=location_of(name) if kind == "place" else None,
     )
 
 
-def name_facts(kind: str, name: str) -> List[str]:
+def name_brief(kind: str, name: str) -> Dict[str, Any]:
     """The little that fits in the reader's side panel"""
+    facts: List[str] = []
     if kind == "person":
-        return [t["title"] for t in titles_of(name)[:4]]
-    if kind == "entity":
-        return [d["verb"] + " " + d["definition"] for d in definitions_of(name)[:3]]
-    return []
+        facts = [t["title"] for t in titles_of(name)[:4]]
+    elif kind == "entity":
+        facts = [d["verb"] + " " + d["definition"] for d in definitions_of(name)[:3]]
+    return dict(facts=facts, photo=photo_of(name) if kind == "person" else None)
 
 
 def word_subject(category: str, lemma: str, bin_id: int) -> Dict[str, Any]:

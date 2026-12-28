@@ -68,9 +68,9 @@ def get_name(kind: str, name: str) -> Any:
     return jsonify(subjects.name_subject(kind, name))
 
 
-@api.get("/facts/<any(person, place, entity):kind>/<path:name>")
-def get_facts(kind: str, name: str) -> Any:
-    return jsonify(subjects.name_facts(kind, name))
+@api.get("/briefs/<any(person, place, entity):kind>/<path:name>")
+def get_brief(kind: str, name: str) -> Any:
+    return jsonify(subjects.name_brief(kind, name))
 
 
 @api.get("/words/<category>/<path:lemma>")

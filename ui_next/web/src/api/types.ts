@@ -113,6 +113,8 @@ export interface ArticleSummary extends ArticleLink {
   also: ArticleLink[]
 }
 
+export type Language = 'is' | 'en' | 'pl'
+
 export interface Article extends ArticleLink, TextDocument {
   url: string
   author: string
@@ -120,7 +122,8 @@ export interface Article extends ArticleLink, TextDocument {
   people: string[]
   places: string[]
   entities: string[]
-  summary: string | null
+  /** Machine-made summaries, in the languages that there are any in */
+  summaries: Partial<Record<Language, string>>
   similar: ArticleLink[]
 }
 
@@ -201,8 +204,25 @@ export interface Definition {
   definition: string
 }
 
+/** A small photo, found by searching the web for a name. It may be of a namesake. */
+export interface Photo {
+  url: string
+  width: number
+  height: number
+  /** The web page that the photo is from, and the name of its site */
+  page: string
+  site: string
+}
+
+/** The most important things about a name */
+export interface NameBrief {
+  facts: string[]
+  photo: Photo | null
+}
+
 export interface NameSubject extends NameLink {
   mentions: Mentions
+  photo: Photo | null
   titles: Title[]
   definitions: Definition[]
   location: Location | null

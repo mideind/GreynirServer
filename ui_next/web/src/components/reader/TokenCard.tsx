@@ -1,7 +1,8 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
-import { factsQuery, inflectionQuery } from '@/api/queries'
+import { briefQuery, inflectionQuery } from '@/api/queries'
 import type { NameLink, Sentence, Token, Word } from '@/api/types'
 import { FactList } from '@/components/news/FactList'
+import { PersonPhoto } from '@/components/news/PersonPhoto'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Muted } from '@/components/ui/Muted'
 import { WordCard } from '@/components/word/WordCard'
@@ -81,7 +82,7 @@ function TokenCardContent({ token, sentence, explanation, onClose, onShowSentenc
         </>
       }
     >
-      {name && name.kind !== 'place' && <NameFacts {...name} />}
+      {name && name.kind !== 'place' && <Brief {...name} />}
     </WordCard>
   )
 }
@@ -97,13 +98,19 @@ function nameLinkOf(token: Token): NameLink | null {
   return kind && kind !== 'number' ? { kind, name: nameOf(token) } : null
 }
 
-function NameFacts({ kind, name }: NameLink) {
-  const { data: facts } = useQuery(factsQuery(kind, name))
-  if (!facts?.length) return null
+function Brief({ kind, name }: NameLink) {
+  const { data: brief } = useQuery(briefQuery(kind, name))
+  if (!brief) return null
+  const { facts, photo } = brief
   return (
-    <div>
-      <Muted>Í fréttum er sagt um {name}:</Muted>
-      <FactList facts={facts.map((text) => ({ text }))} />
-    </div>
+    <>
+      {photo && <PersonPhoto name={name} photo={photo} />}
+      {facts.length > 0 && (
+        <div>
+          <Muted>Í fréttum er sagt um {name}:</Muted>
+          <FactList facts={facts.map((text) => ({ text }))} />
+        </div>
+      )}
+    </>
   )
 }

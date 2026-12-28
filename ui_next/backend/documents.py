@@ -22,6 +22,9 @@ PARSE_LOCK = threading.Lock()
 
 # Nonterminals that only repeat what the word class already says
 SKIP_NT = {"P", "C", "TO"}
+# The locales that summaries are stored under, and what the API calls them
+SUMMARY_LANGUAGES = {"is_IS": "is", "en_US": "en", "pl_PL": "pl"}
+
 KIND_NUM = {name: num for num, name in enumerate(KINDS) if name}
 
 
@@ -119,10 +122,8 @@ def article(aid: str) -> Optional[Dict[str, Any]]:
         where x.article_id = cast(:i as uuid)""",
         i=aid,
     )
-    summary = rows(
-        """select summary from summaries where article_id = cast(:i as uuid)
-        and language = 'is_IS'""",
-        i=aid,
+    summaries = rows(
+        "select language, summary from summaries where article_id = cast(:i as uuid)", i=aid
     )
     return dict(
         doc,
@@ -130,7 +131,11 @@ def article(aid: str) -> Optional[Dict[str, Any]]:
         people=[r.stem for r in names if r.cat != "entity" and " " in r.stem],
         places=sorted(places),
         entities=[r.stem for r in names if r.cat == "entity" and r.stem not in places],
-        summary=clean(summary[0].summary) if summary else None,
+        summaries={
+            SUMMARY_LANGUAGES[s.language]: clean(s.summary)
+            for s in summaries
+            if s.language in SUMMARY_LANGUAGES and s.summary
+        },
         similar=similar(aid),
     )
 

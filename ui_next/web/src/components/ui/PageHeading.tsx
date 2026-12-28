@@ -15,13 +15,22 @@ export function PageHeading({ children }: { children: string }) {
   )
 }
 
+interface SubjectHeadingProps {
+  title: string
+  lead?: ReactNode
+  picture?: ReactNode
+}
+
 /** The large heading of a page about one particular name or word */
-export function SubjectHeading({ title, lead }: { title: string; lead?: ReactNode }) {
+export function SubjectHeading({ title, lead, picture }: SubjectHeadingProps) {
   return (
     <header className={styles.subject}>
       <PageTitle>{title}</PageTitle>
-      <h1>{title}</h1>
-      {lead && <p>{lead}</p>}
+      {picture}
+      <div>
+        <h1>{title}</h1>
+        {lead && <p>{lead}</p>}
+      </div>
     </header>
   )
 }

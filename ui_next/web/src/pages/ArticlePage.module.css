@@ -25,10 +25,6 @@
   font-size: 14px;
   color: var(--soft);
 }
-.summary {
-  margin: 8px 0;
-  font: 400 18px/1.5 var(--read);
-}
 .names h3 {
   margin: 14px 0 -5px;
   font-size: 14px;

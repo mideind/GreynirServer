@@ -59,12 +59,18 @@
   border-top: 1px solid var(--line);
   font: 400 17px/1.45 var(--read);
 }
+.extras {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 18px;
 }
+.extras:empty,
 .actions:empty {
   display: none;
 }

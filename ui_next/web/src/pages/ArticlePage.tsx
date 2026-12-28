@@ -5,8 +5,8 @@ import type { Article, NameKind } from '@/api/types'
 import { LinkList } from '@/components/news/LinkList'
 import { nameItem } from '@/components/news/linkItems'
 import { SourceIcon } from '@/components/news/SourceIcon'
+import { Summary } from '@/components/news/Summary'
 import { Reader } from '@/components/reader/Reader'
-import { Muted } from '@/components/ui/Muted'
 import { PageTitle } from '@/components/ui/PageHeading'
 import { Section } from '@/components/ui/Section'
 import { articlePath, feedPath } from '@/routes'
@@ -71,7 +71,7 @@ function ParsingNote({ article }: { article: Article }) {
 const MAX_NAMES = 12
 
 function ArticleAside({ article }: { article: Article }) {
-  const { summary, people, places, entities, similar } = article
+  const { summaries, people, places, entities, similar } = article
   const groups: { title: string; kind: NameKind; names: string[] }[] = [
     { title: 'Fólk', kind: 'person', names: people },
     { title: 'Staðir', kind: 'place', names: places },
@@ -80,12 +80,7 @@ function ArticleAside({ article }: { article: Article }) {
   const mentioned = groups.filter(({ names }) => names.length)
   return (
     <>
-      {summary && (
-        <Section title="Í stuttu máli">
-          <p className={styles.summary}>{summary}</p>
-          <Muted>Vélræn samantekt</Muted>
-        </Section>
-      )}
+      <Summary summaries={summaries} />
       {mentioned.length > 0 && (
         <Section title="Koma við sögu">
           {mentioned.map(({ title, kind, names }) => (

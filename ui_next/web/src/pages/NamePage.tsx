@@ -6,6 +6,7 @@ import { ArticleList } from '@/components/news/ArticleList'
 import { BarList } from '@/components/news/BarList'
 import { FactList } from '@/components/news/FactList'
 import { IcelandMap } from '@/components/news/IcelandMap'
+import { PersonPhoto } from '@/components/news/PersonPhoto'
 import { WeeklyChart } from '@/components/news/WeeklyChart'
 import { Column, Columns } from '@/components/ui/Columns'
 import { SubjectHeading } from '@/components/ui/PageHeading'
@@ -21,7 +22,11 @@ export function NamePage({ kind }: { kind: NameKind }) {
   const { mentions } = subject
   return (
     <>
-      <SubjectHeading title={subject.name} lead={leadOf(subject)} />
+      <SubjectHeading
+        title={subject.name}
+        lead={leadOf(subject)}
+        picture={subject.photo && <PersonPhoto name={subject.name} photo={subject.photo} />}
+      />
       <Columns second="narrow">
         <Column>
           <WeeklyChart total={mentions.total} weeks={mentions.weeks} />

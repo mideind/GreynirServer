@@ -6,6 +6,7 @@ import type {
   FeedPage,
   FeedQuery,
   Inflection,
+  NameBrief,
   NameKind,
   NameSubject,
   Overview,
@@ -50,10 +51,10 @@ export const nameQuery = (kind: NameKind, name: string) =>
     queryFn: ({ signal }) => get<NameSubject>(['names', kind, name], {}, signal),
   })
 
-export const factsQuery = (kind: NameKind, name: string) =>
+export const briefQuery = (kind: NameKind, name: string) =>
   queryOptions({
-    queryKey: ['facts', kind, name],
-    queryFn: ({ signal }) => get<string[]>(['facts', kind, name], {}, signal),
+    queryKey: ['brief', kind, name],
+    queryFn: ({ signal }) => get<NameBrief>(['briefs', kind, name], {}, signal),
   })
 
 export const wordQuery = (category: string, lemma: string, binId: string | null) =>
