@@ -41,7 +41,7 @@ import json
 import logging
 import uuid
 from datetime import datetime, timezone
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from sqlalchemy.orm.query import Query as SqlQuery
 from sqlalchemy.sql.expression import func
@@ -582,6 +582,69 @@ class Article:
             return True
         return new_sentences < old_sentences * REPARSE_MIN_SENTENCE_RATIO
 
+    @staticmethod
+    def _sentence_key(texts: Iterator[str]) -> str:
+        """Return the letters and digits of a sentence, given the texts of its
+        tokens. Token boundaries differ between tokenizer versions, and the
+        punctuation in stored tokens is normalized ('...' becomes an ellipsis
+        character), so neither can be relied upon to compare sentences."""
+        return "".join(ch for txt in texts for ch in txt if ch.isalnum())
+
+    @classmethod
+    def _count_sentences_in(
+        cls, tokens: Optional[str], texts: Mapping[str, int]
+    ) -> int:
+        """Return how many of the sentences in a JSON token string are among
+        the given texts, matching each text no more often than it occurs"""
+        found = Counter(
+            cls._sentence_key(t.get("x", "") for t in sent)
+            for pg in json.loads(tokens or "[]")
+            for sent in pg
+        )
+        return sum(min(cnt, texts.get(text, 0)) for text, cnt in found.items())
+
+    def _boilerplate_sentences(self, session: Session) -> Dict[str, int]:
+        """Return the sentences, with their number of occurrences, of those
+        parts of the stored HTML that the scrape helper knows to be
+        boilerplate. The sentences are in the form given by _sentence_key()."""
+        helper = Fetcher.helper_for(session, self._url) if self._url else None
+        soup = Fetcher.make_soup(self._html, helper) if self._html else None
+        if helper is None or soup is None:
+            return {}
+        texts: Dict[str, int] = Counter()
+        for tag in cast(Any, helper).get_boilerplate(soup):
+            toklist = list(Fetcher.to_tokens(tag, enclosing_session=session))
+            # The sentences are split up in the same way as in _parse(),
+            # but not parsed
+            for p in IncrementalParser(self.get_parser(), toklist).paragraphs():
+                for sent in p.sentences():
+                    texts[self._sentence_key(t.txt for t in sent.tokens)] += 1
+        return texts
+
+    def _only_lost_boilerplate(
+        self,
+        session: Session,
+        old_tokens: Optional[str],
+        old_sentences: int,
+        old_parsed: int,
+    ) -> bool:
+        """Return True if the result just produced by _parse(), which looks
+        degraded, is fine once known boilerplate is left out of the count on
+        both sides. A short article can have more sentences in a subscription
+        box than in its text; without this, the guard would hold on to the box."""
+        if self._num_parsed <= 0:
+            return False
+        texts = self._boilerplate_sentences(session)
+        old_boilerplate = self._count_sentences_in(old_tokens, texts)
+        if not old_boilerplate:
+            return False
+        return not self.reparse_is_degraded(
+            old_sentences - old_boilerplate,
+            old_parsed,
+            self._num_sentences - self._count_sentences_in(self._tokens, texts),
+            self._num_parsed,
+        )
+
     def _refuse_reparse(
         self, session: Session, old_sentences: int, old_parsed: int
     ) -> None:
@@ -644,8 +707,14 @@ class Article:
             old_parsed = (self._num_parsed or 0) if self._tree else 0
             saved = {attr: getattr(self, attr) for attr in self._PARSE_STATE}
             self._parse(session, verbose=verbose)
-            if not force and self.reparse_is_degraded(
-                old_sentences, old_parsed, self._num_sentences, self._num_parsed
+            if (
+                not force
+                and self.reparse_is_degraded(
+                    old_sentences, old_parsed, self._num_sentences, self._num_parsed
+                )
+                and not self._only_lost_boilerplate(
+                    session, saved["_tokens"], old_sentences, old_parsed
+                )
             ):
                 self._refuse_reparse(session, old_sentences, old_parsed)
                 # Put the article object back as it was

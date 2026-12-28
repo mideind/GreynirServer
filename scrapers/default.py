@@ -177,6 +177,15 @@ class ScrapeHelper:
         # By default, return the entire body
         return content or self._get_body(soup)
 
+    def get_boilerplate(self, soup: BeautifulSoup) -> List[Tag]:
+        """Return the parts of an article page that get_content() leaves out
+        now, but that earlier versions of the helper took to be article text.
+        The reparse guard in Article.parse() does not count their sentences
+        when it compares a new parse with a stored one, since losing them is
+        the point of the reparse. Only list elements that can never hold
+        text from the article itself."""
+        return []
+
     @property
     def root_id(self) -> int:
         """Return the root id corresponding to this domain"""
@@ -594,6 +603,10 @@ class RuvScraper(ScrapeHelper):
 class MblScraper(ScrapeHelper):
     """Scraping helper for Mbl.is"""
 
+    # The box on subscriber-only articles that offers a
+    # subscription and holds the login form (div#mnga-wrapper)
+    _ACCESS_BOX = "mbl-newsitem-grant-access"
+
     _SKIP_PREFIXES = [
         "/fasteignir/",
         "/english/",
@@ -803,14 +816,16 @@ class MblScraper(ScrapeHelper):
                 "augl",
                 "box-teaser",
                 "reporter-line",
-                # The box on subscriber-only articles that offers a
-                # subscription and holds the login form (div#mnga-wrapper)
-                "mbl-newsitem-grant-access",
+                self._ACCESS_BOX,
             )
             for divclass in deldivs:
                 ScrapeHelper.del_div_class(content, divclass)
 
         return content
+
+    def get_boilerplate(self, soup: BeautifulSoup) -> List[Tag]:
+        """The subscription box was stored as article text until December 2026"""
+        return soup.find_all("div", {"class": self._ACCESS_BOX})
 
 
 class VisirScraper(ScrapeHelper):
