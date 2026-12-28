@@ -273,6 +273,54 @@ def test_persons():
     assert session.is_empty()
 
 
+def test_person_titles():
+    """Check which titles are accepted, and in what form they are stored"""
+    accepted = {
+        # In the nominative
+        "forseta Íslands": "forseti Íslands",
+        "sérstökum álitsgjafa Sameinuðu þjóðanna": "sérstakur álitsgjafi Sameinuðu þjóðanna",
+        "1. varaforseti Alþingis": "1. varaforseti Alþingis",
+        "forstjóra Marels hf.": "forstjóri Marels hf.",
+        "ritstjóri Fótbolta.net": "ritstjóri Fótbolta.net",
+        "umhverfis- , orku- og loftslagsráðherra": "umhverfis-, orku- og loftslagsráðherra",
+        "nýs félags- og vinnumálaráðherra": "nýr félags- og vinnumálaráðherra",
+        # Former ministers must not be put back in office
+        "fv. forsætisráðherra": "fyrrverandi forsætisráðherra",
+        "fyrrv. forsætisráðherra": "fyrrverandi forsætisráðherra",
+        "þá forseti lýðveldisins": "þáverandi forseti lýðveldisins",
+        # Without the text that follows, or what is only true for a while
+        "forstjóra Icelandair , í samtali við mbl.is": "forstjóri Icelandair",
+        "formaður VR í skriflegu svari við fyrirspurn": "formaður VR",
+        "móðir drengs sem er veikur": "móðir drengs",
+        "77 ára kennari á eftirlaunum": "kennari á eftirlaunum",
+        "25 ára gömlum framherja Vals": "framherji Vals",
+        "nú forsætisráðherra": "forsætisráðherra",
+    }
+    for text, title in accepted.items():
+        assert persons.clean_title(text) == title, text
+
+    rejected = (
+        "",
+        "--",
+        "142",
+        "( 1880 - 1919 )",
+        "Friðriksson",
+        "Ajax",
+        "hvítkál",
+        "flugvöllur forsetans",
+        "þeir innanríkisráðherrar",
+        "ekki læknir",
+        "eins og læknir",
+        "líka smiður",
+        "ein dóttir",
+        "verjandi hans",
+        "glæpamaður",
+        "var í láni hjá Fjarðabyggð 2015",
+    )
+    for text in rejected:
+        assert persons.clean_title(text) is None, text
+
+
 def test_locations():
     text = """
 
