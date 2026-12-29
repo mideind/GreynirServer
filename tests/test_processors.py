@@ -295,6 +295,9 @@ def test_person_titles():
         "77 ára kennari á eftirlaunum": "kennari á eftirlaunum",
         "25 ára gömlum framherja Vals": "framherji Vals",
         "nú forsætisráðherra": "forsætisráðherra",
+        # Words that are listed one by one, since their endings are ambiguous
+        "skólaliða í Breiðholti": "skólaliði í Breiðholti",
+        "rafvirki": "rafvirki",
     }
     for text, title in accepted.items():
         assert persons.clean_title(text) == title, text
@@ -307,6 +310,8 @@ def test_person_titles():
         "Friðriksson",
         "Ajax",
         "hvítkál",
+        "slökkviliði",
+        "mannvirki",
         "flugvöllur forsetans",
         "þeir innanríkisráðherrar",
         "ekki læknir",

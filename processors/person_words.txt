@@ -18,11 +18,13 @@
 # * accuse somebody of something ("morðingi", "svikari")
 #
 # Beware of endings that other words have too: "-virki" would accept "mannvirki",
-# "-liði" the dative "landsliði", and "-isti" would accept "listi".
+# "-liði" the dative "slökkviliði", and "-isti" would accept "listi". Words such as
+# "rafvirki", "skólaliði" and "stílisti" are therefore listed one by one.
 
 # ---- Endings
 
 -arkitekt
+-aktívisti
 -biskup
 -bóndi
 -dómari
@@ -51,10 +53,13 @@
 -meistari
 -methafi
 -nemi
+-organisti
+-píanisti
 -prestur
 -prófessor
 -ráðgjafi
 -ráðunautur
+-rafvirki
 -rektor
 -ritari
 -ritstjóri
@@ -65,6 +70,7 @@
 -smiður
 -stjóri
 -stjórnandi
+-stílisti
 -stýra
 -systir
 -söngvari
@@ -73,6 +79,7 @@
 -vörður
 -þjálfari
 -þjálfi
+-þerapisti
 -þjónn
 -þulur
 
@@ -91,7 +98,6 @@
 !samsæriskenningasmiður
 !síbrotamaður
 !stríðsglæpamaður
-!vandræðaskáld
 !ástmaður
 !öfgahægrimaður
 !öfgamaður
@@ -166,6 +172,9 @@ fasteignasali
 fjárfestir
 flugfreyja
 flugliði
+flugvirki
+yfirflugliði
+yfirflugvirki
 forritari
 framleiðandi
 frumkvöðull
@@ -187,6 +196,7 @@ milljarðamæringur
 múrari
 ráðgjafi
 rafvirki
+rafeindavirki
 ritari
 ræstitæknir
 sjálfboðaliði
@@ -220,6 +230,10 @@ prófessor
 rektor
 kírópraktor
 sjúkraliði
+félagsliði
+leikskólaliði
+skólaliði
+þerapisti
 stúdent
 aðjunkt
 aðjúnkt
@@ -240,6 +254,8 @@ fiðluleikari
 fréttaritari
 fyrirsæta
 grínisti
+galleristi
+gítaristi
 handritshöfundur
 höfundur
 hönnuður
@@ -259,6 +275,7 @@ rithöfundur
 sellisti
 skáld
 skemmtikraftur
+stílisti
 sópran
 sópransöngkona
 söngkona
@@ -297,6 +314,9 @@ kapteinn
 liðþjálfi
 majór
 ofursti
+friðargæsluliði
+landgönguliði
+sjóliði
 
 # Activities, membership and relations
 aðdáandi
