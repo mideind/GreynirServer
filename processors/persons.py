@@ -211,30 +211,34 @@ TITLE_END = re.compile(
 )
 
 # '77 ára kennari' is a teacher, but will not be 77 for long
-AGE = re.compile(r"^\d+ ára (?:gam\w+ |göm\w+ )?")
+AGE = re.compile(r"^\d+ (?:ára|árs) (?:gam\w+ |göm\w+ )?")
 
 # NounPhrase drops these abbreviations, which would put former ministers in office
-FORMER = re.compile(r"\b(?:fv|fyrrv|fyrrver)\.(?=\s)", re.IGNORECASE)
+FORMER = re.compile(r"^áður(?=\s)|\b(?:fv|fyrrv|fyrrver)\.(?=\s)", re.IGNORECASE)
 
 # 'umhverfis-, orku- og ' in 'nýr umhverfis-, orku- og loftslagsráðherra'
 COMPOUND_START = re.compile(r"(?<!\S)(?:\w+-,? )+(?:og|eða) ")
 
-# The same without hyphens, 'utanríkis og þróunarsamvinnuráðherra'
-UNHYPHENATED_MINISTER = re.compile(r"^(?:\w+,? )+og \w+ráðherra\b")
+# The same without hyphens, 'utanríkis og þróunarsamvinnuráðherra',
+# but not 'formanni Flokks fólksins og félagsmálaráðherra'
+UNHYPHENATED_MINISTER = re.compile(
+    r"^(?:(?:fyrrverandi|þáverandi) )?(?:\w+, )*\w+ og \w+ráðherra\b"
+)
 
 # 'nú forsætisráðherra' will not be true for long, but 'þá forsætisráðherra'
 # must not become the current one
 NOW = re.compile(r"^nú ", re.IGNORECASE)
-THEN = re.compile(r"^þá ", re.IGNORECASE)
+THEN = re.compile(r"^þá |\bþáv\. ", re.IGNORECASE)
+
+# 'einnig stuðningsmaður KR' continues something that was said before
+ALSO = re.compile(r"^(?:einnig|líka|jafnframt|sömuleiðis) ", re.IGNORECASE)
 
 # Words besides adjectives that can come before the noun in a title
 TITLE_MODIFIERS = frozenset(("einn", "ein", "annar", "önnur", "eini", "eina", "og"))
 
 # ...and words that can't, though some are spelled like adjectives:
-# 'ekki læknir', 'eins og læknir', 'líka smiður'
-NOT_IN_TITLE = frozenset(
-    ("ekki", "aldrei", "hvorki", "varla", "næstum", "eins", "líka", "einnig")
-)
+# 'ekki læknir', 'eins og læknir'
+NOT_IN_TITLE = frozenset(("ekki", "aldrei", "hvorki", "varla", "næstum", "eins"))
 
 # 'verjandi hans' says nothing outside of its article
 POSSESSIVES = frozenset(
@@ -346,6 +350,7 @@ def clean_title(titill: str) -> Optional[str]:
     # The text has spaces between all tokens
     titill = re.sub(r"\s+([,.)])", r"\1", titill)
     titill = FORMER.sub("fyrrverandi", titill)
+    titill = ALSO.sub("", titill)
     titill = THEN.sub("þáverandi ", NOW.sub("", AGE.sub("", titill)))
     titill = TITLE_END.sub("", titill).strip(" ,.-–—")
     if not titill or titill.lower() in INVALID_TITLES:

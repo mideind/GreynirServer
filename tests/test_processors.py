@@ -288,12 +288,18 @@ def test_person_titles():
         "fv. forsætisráðherra": "fyrrverandi forsætisráðherra",
         "fyrrv. forsætisráðherra": "fyrrverandi forsætisráðherra",
         "þá forseti lýðveldisins": "þáverandi forseti lýðveldisins",
+        "þáv. menntamálaráðherra": "þáverandi menntamálaráðherra",
+        "áður framkvæmdastjóri Landsbankans": "fyrrverandi framkvæmdastjóri Landsbankans",
+        "formanni Flokks fólksins og félagsmálaráðherra": "formaður Flokks fólksins og "
+        "félagsmálaráðherra",
         # Without the text that follows, or what is only true for a while
         "forstjóra Icelandair , í samtali við mbl.is": "forstjóri Icelandair",
         "formaður VR í skriflegu svari við fyrirspurn": "formaður VR",
         "móðir drengs sem er veikur": "móðir drengs",
         "77 ára kennari á eftirlaunum": "kennari á eftirlaunum",
         "25 ára gömlum framherja Vals": "framherji Vals",
+        "21 árs leikmaður Vals": "leikmaður Vals",
+        "einnig stuðningsmaður KR": "stuðningsmaður KR",
         "nú forsætisráðherra": "forsætisráðherra",
         # Words that are listed one by one, since their endings are ambiguous
         "skólaliða í Breiðholti": "skólaliði í Breiðholti",
@@ -316,7 +322,7 @@ def test_person_titles():
         "þeir innanríkisráðherrar",
         "ekki læknir",
         "eins og læknir",
-        "líka smiður",
+        "utanríkis og þróunarsamvinnuráðherra",
         "ein dóttir",
         "verjandi hans",
         "glæpamaður",
