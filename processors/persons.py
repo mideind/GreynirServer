@@ -77,9 +77,12 @@
 
 import re
 from datetime import datetime, timezone
-from typing import Any, cast
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, FrozenSet, Optional, Tuple, cast
 
 from reynir import NounPhrase
+from reynir.bindb import GreynirBin
 
 from db.models import Person
 
@@ -187,6 +190,170 @@ NOT_EXPLANATION = {"myndskeið"}
 DELIMITERS = {" )": " ( ", " ]": " [ ", " -": " - ", " ,": " , ", " .": " , "}
 
 
+# Where a title ends and the text goes on to say where or why the person spoke
+# ('forstjóri Icelandair, í samtali við mbl.is', 'móðir drengs sem ...')
+TITLE_END = re.compile(
+    r"""\s*(?:
+        \b í \s síma \b .*
+        | \b í \s (?:(?!í\s) \w+ \s (?!í\s)){0,2}
+            (?: samtali | viðtali | tilkynningu | fréttatilkynningu | yfirlýsingu
+              | svari | grein | pistli | færslu | þætti | þættinum | bréfi | erindi )
+        | \b við \s (?: mbl | vísi | visir | rúv | dv | fréttastofu | morgunblaðið
+              | fréttablaðið | heimildina | stöð | afp | bbc )
+        | \b sem
+        | \b og \s (?:\w+ \s){1,2} (?: hans | hennar | þeirra | þess )
+        | , \s og \s (?-i:[A-ZÁÐÉÍÓÚÝÞÆÖ]) \w*
+        | , \s (?: um | fyrir | en | þar | þegar | eftir | við | í | á | með | hjá | til
+              | úr | af | frá | að | sagði | segir | er | var )
+    )(?!\w).*
+    | \s* [(\[] .*""",
+    re.VERBOSE | re.IGNORECASE | re.DOTALL,
+)
+
+# '77 ára kennari' is a teacher, but will not be 77 for long
+AGE = re.compile(r"^\d+ ára (?:gam\w+ |göm\w+ )?")
+
+# NounPhrase drops these abbreviations, which would put former ministers in office
+FORMER = re.compile(r"\b(?:fv|fyrrv|fyrrver)\.(?=\s)", re.IGNORECASE)
+
+# 'umhverfis-, orku- og ' in 'nýr umhverfis-, orku- og loftslagsráðherra'
+COMPOUND_START = re.compile(r"(?<!\S)(?:\w+-,? )+(?:og|eða) ")
+
+# The same without hyphens, 'utanríkis og þróunarsamvinnuráðherra'
+UNHYPHENATED_MINISTER = re.compile(r"^(?:\w+,? )+og \w+ráðherra\b")
+
+# 'nú forsætisráðherra' will not be true for long, but 'þá forsætisráðherra'
+# must not become the current one
+NOW = re.compile(r"^nú ", re.IGNORECASE)
+THEN = re.compile(r"^þá ", re.IGNORECASE)
+
+# Words besides adjectives that can come before the noun in a title
+TITLE_MODIFIERS = frozenset(("einn", "ein", "annar", "önnur", "eini", "eina", "og"))
+
+# ...and words that can't, though some are spelled like adjectives:
+# 'ekki læknir', 'eins og læknir', 'líka smiður'
+NOT_IN_TITLE = frozenset(
+    ("ekki", "aldrei", "hvorki", "varla", "næstum", "eins", "líka", "einnig")
+)
+
+# 'verjandi hans' says nothing outside of its article
+POSSESSIVES = frozenset(
+    "hans hennar þeirra þess sinn sín sitt minn mín mitt okkar þinn þín þitt".split()
+)
+
+# Longer titles than this are sentences that have been misunderstood
+MAX_TITLE_LENGTH = 100
+
+
+@lru_cache(maxsize=None)
+def _person_words() -> Tuple[FrozenSet[str], Tuple[str, ...], FrozenSet[str]]:
+    """Return the words, and the endings of words, that say what a person is,
+    and exceptions: words that are rejected in spite of their ending"""
+    path = Path(__file__).with_name("person_words.txt")
+    lines = [s.strip().lower() for s in path.read_text(encoding="utf-8").splitlines()]
+    lines = [s for s in lines if s and not s.startswith("#")]
+    return (
+        frozenset(s for s in lines if s[0] not in "-!"),
+        tuple(s[1:] for s in lines if s.startswith("-")),
+        frozenset(s[1:] for s in lines if s.startswith("!")),
+    )
+
+
+def _is_person_word(word: str) -> bool:
+    words, endings, exceptions = _person_words()
+    if word in exceptions:
+        return False
+    return word in words or any(
+        # At least two letters must come before the ending
+        word.endswith(e) and len(word) >= len(e) + 2
+        for e in endings
+    )
+
+
+@lru_cache(maxsize=2048)
+def _is_adjective(word: str) -> bool:
+    """Whether a word can be an adjective, or a participle used as
+    such ('nýkjörinn', 'starfandi'), in the nominative"""
+    with GreynirBin.get_db() as db:
+        _, meanings = db.lookup_g(word)
+    return any(
+        (m.ordfl == "lo" and "NF" in m.beyging)
+        or m.beyging.startswith("LHNT")
+        or (m.beyging.startswith("LHÞT") and "NF" in m.beyging)
+        for m in meanings
+    )
+
+
+def is_person_title(title: str) -> bool:
+    """Whether a title, in the nominative, says what a person is. This is so if its
+    first noun is a word for a person, with nothing before it but words that
+    describe the noun: 'fyrrverandi forseti Íslands' but not 'bíll forsetans'."""
+    if len(title) > MAX_TITLE_LENGTH:
+        return False
+    words = re.findall(r"[\w.-]+|,", title)
+    for ix, word in enumerate(words):
+        w = word.lower()
+        if w in NOT_IN_TITLE:
+            return False
+        if _is_person_word(w):
+            if ix > 0 and words[ix - 1].lower() in ("einn", "ein"):
+                # 'einn helsti sérfræðingur' is fine, but not 'ein dóttir'
+                return False
+            return ix + 1 == len(words) or words[ix + 1].lower() not in POSSESSIVES
+        if not (
+            w == ","
+            or w in TITLE_MODIFIERS
+            or w.endswith("-")  # 'umhverfis- og ...'
+            or re.fullmatch(r"\d+\.", w)  # '1. varaforseti'
+            # Names can be spelled like adjectives, but have a capital
+            or ((ix == 0 or word == w) and _is_adjective(w))
+        ):
+            return False
+    return False
+
+
+def nominative_title(titill: str) -> str:
+    """Return a title in the nominative case, or unchanged if that isn't possible"""
+    if UNHYPHENATED_MINISTER.match(titill):
+        # NounPhrase makes 'utanríkir og ...' of this. 'Ráðherra' is the same in all
+        # cases, and other words that aren't in the nominative will be rejected.
+        return titill
+    # NounPhrase also damages 'umhverfis-, orku- og ' in 'nýs umhverfis-, orku- og
+    # loftslagsráðherra'. This part doesn't inflect, so we take it out and put it
+    # back in the same place.
+    m = COMPOUND_START.search(titill)
+    compound = m.group() if m else ""
+    before = titill[: m.start()].split() if m else []
+    rest = titill.replace(compound, "", 1) if compound else titill
+    nominative = NounPhrase(rest).nominative or rest
+    # It puts a space into 'mbl.is'...
+    nominative = re.sub(r"(\w)\. (is|net|com|org)\b", r"\1.\2", nominative)
+    if len(nominative.split()) != len(rest.split()):
+        # ...and sometimes drops a word, such as 'ekki', which can't be ignored
+        nominative = rest
+    if compound:
+        words = nominative.split()
+        words.insert(len(before), compound.strip())
+        nominative = " ".join(words)
+    # It cuts the end off abbreviations as well, unless their period
+    # has been removed. clean_title() does that, and we put it back here.
+    return re.sub(r"\b([eos]?hf|slf)$", r"\1.", nominative)
+
+
+def clean_title(titill: str) -> Optional[str]:
+    """Return a title from the text of an article in the form that we store,
+    or None if it doesn't look like the title of a person"""
+    # The text has spaces between all tokens
+    titill = re.sub(r"\s+([,.)])", r"\1", titill)
+    titill = FORMER.sub("fyrrverandi", titill)
+    titill = THEN.sub("þáverandi ", NOW.sub("", AGE.sub("", titill)))
+    titill = TITLE_END.sub("", titill).strip(" ,.-–—")
+    if not titill or titill.lower() in INVALID_TITLES:
+        return None
+    title = nominative_title(titill)
+    return title if is_person_title(title) else None
+
+
 def article_begin(state: TreeStateDict) -> None:
     """Called at the beginning of article processing"""
 
@@ -212,13 +379,18 @@ def sentence(state: QueryStateDict, result: Result) -> None:
     if "nöfn" in result:
         # Nöfn og titlar fundust í málsgreininni
         for nafn, titill, kyn in result.nöfn:
-            print(f"Nafn: '{nafn}' Kyn: '{kyn}' Titill: '{titill}'")
+            title = clean_title(titill)
+            if title is None:
+                # Leave a trace, since this may be a word missing from person_words.txt
+                print(f"Nafn: '{nafn}' Titli hafnað: '{titill}'")
+                continue
+            print(f"Nafn: '{nafn}' Kyn: '{kyn}' Titill: '{title}'")
             person = Person(
                 article_url=url,
                 name=nafn,
-                # Try to get nominative form, otherwise fall back to raw text
-                title=NounPhrase(titill).nominative or titill,
-                title_lc=titill.lower(),
+                title=title,
+                # Searches use this column, and they look for the nominative
+                title_lc=title.lower(),
                 gender=kyn,
                 authority=authority,
                 timestamp=datetime.now(timezone.utc),
