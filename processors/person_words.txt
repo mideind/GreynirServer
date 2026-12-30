@@ -181,6 +181,7 @@ bifvélavirki
 bílasali
 bóksali
 bókari
+bókaútgefandi
 bóndi
 eigandi
 endurskoðandi
@@ -200,6 +201,7 @@ gjaldkeri
 greinandi
 háseti
 húsmóðir
+kafari
 gullsmiður
 hárgreiðslumeistari
 hársnyrtir
@@ -227,6 +229,7 @@ sjálfboðaliði
 stjórnandi
 skipuleggjandi
 smiður
+staðarhaldari
 staðgengill
 stjóri
 stofnandi
@@ -243,6 +246,7 @@ bráðaliði
 doktor
 doktorsnemi
 nemi
+nýdoktor
 dósent
 fræðimaður
 heimspekingur
@@ -306,8 +310,10 @@ sópran
 sópransöngkona
 söngkona
 söngvari
+teiknari
 tenór
 kontratenór
+tónleikahaldari
 tónskáld
 trommari
 tökumaður

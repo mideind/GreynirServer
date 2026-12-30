@@ -304,6 +304,12 @@ def test_person_titles():
         # Words that are listed one by one, since their endings are ambiguous
         "skólaliða í Breiðholti": "skólaliði í Breiðholti",
         "rafvirki": "rafvirki",
+        "bókaútgefanda": "bókaútgefandi",
+        "kafara hjá Köfunarþjónustunni": "kafari hjá Köfunarþjónustunni",
+        "nýdoktor við Háskóla Íslands": "nýdoktor við Háskóla Íslands",
+        "staðarhaldara í Viðey": "staðarhaldari í Viðey",
+        "teiknara": "teiknari",
+        "tónleikahaldara": "tónleikahaldari",
     }
     for text, title in accepted.items():
         assert persons.clean_title(text) == title, text
