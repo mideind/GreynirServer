@@ -20,7 +20,7 @@
 
 
     This module handles queries related to current news and news headlines.
-    Uses the RÚV JSON API to fetch top headlines from the ruv.is front page.
+    Uses the RSS feed of RÚV to fetch the latest headlines from ruv.is.
 
 """
 
@@ -33,11 +33,13 @@ from typing import Any, List, Optional, Dict, cast
 import logging
 import cachetools  # type: ignore
 import random
+import xml.etree.ElementTree as ET
 
 from icespeak import gssml
+import requests
 
 from queries import Query, QueryStateDict, AnswerTuple
-from queries.util import gen_answer, query_json_api, read_grammar_file
+from queries.util import gen_answer, read_grammar_file
 from tree import Result, Node
 
 
@@ -71,25 +73,26 @@ def QNewsQuery(node: Node, params: QueryStateDict, result: Result) -> None:
     result.qtype = _NEWS_QTYPE
 
 
-_NEWS_API = "https://ruv.is/json/frettir/hladbord"
+_NEWS_RSS_URL = "https://www.ruv.is/rss/frettir"
 _NEWS_CACHE_TTL = 300  # seconds, ttl = 5 mins
 
 
 @cachetools.cached(cast(Any, cachetools).TTLCache(1, _NEWS_CACHE_TTL))
 def _get_news_data(max_items: int = 8) -> Optional[List[Dict[str, str]]]:
     """Fetch news headline data from RÚV, preprocess it."""
-    res = query_json_api(_NEWS_API)
-    if not isinstance(res, dict) or "nodes" not in res or not len(res["nodes"]):
-        return None
-
     try:
+        resp = requests.get(_NEWS_RSS_URL, timeout=10)
+        resp.raise_for_status()
         items = [
-            {"title": i["node"]["title"], "intro": i["node"]["intro"]}
-            for i in res["nodes"]
+            {
+                "title": i.findtext("title") or "",
+                "intro": i.findtext("description") or "",
+            }
+            for i in ET.fromstring(resp.content).iter("item")
         ]
-        return items[:max_items]
+        return [i for i in items if i["intro"]][:max_items] or None
     except Exception as e:
-        logging.warning(f"Exception parsing news data: {e}")
+        logging.warning(f"Exception fetching or parsing news data: {e}")
 
     return None
 
@@ -128,11 +131,11 @@ def sentence(state: QueryStateDict, result: Result) -> None:
     """Called when sentence processing is complete."""
     q: Query = state["query"]
     if "qtype" in result:
+        q.set_qtype(result.qtype)
         try:
             res = top_news_answer()
             if res:
                 # We've successfully answered a query
-                q.set_qtype(result.qtype)
                 q.set_key("LatestNews")
                 q.set_answer(*res)
                 q.set_source("RÚV")
