@@ -14,6 +14,7 @@ import styles from './AnswerView.module.css'
 /** How far to trust an answer depends on where it comes from, so it always says so */
 const ORIGINS: Record<AnswerOrigin, string> = {
   news: 'Lesið úr fréttum. Greynir les þær vélrænt, svo villur geta slæðst með.',
+  headlines: 'Fréttir sem flestir miðlar hafa sagt frá í dag, og svo þær nýjustu.',
   greynir: 'Reiknað eða flett upp af Greyni.',
   gpt: 'Svar frá mállíkaninu GPT, ekki úr fréttum. Það getur verið rangt þótt það hljómi vel.',
 }
@@ -46,7 +47,9 @@ export function AnswerView({ answer }: { answer: Answer }) {
         <Columns second="narrow">
           <Column>
             {articles.length > 0 && (
-              <Section title="Fréttir að baki svarinu">
+              <Section
+                title={origin === 'headlines' ? 'Helstu fréttir' : 'Fréttir að baki svarinu'}
+              >
                 <ArticleLinks articles={articles} />
               </Section>
             )}

@@ -6,7 +6,6 @@ from __future__ import annotations
 from typing import Any
 
 import os
-from datetime import datetime
 
 from flask import Blueprint, abort, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
@@ -29,8 +28,7 @@ def get_feed() -> Any:
     a = request.args
     before = a.get("before", "")
     try:
-        if before:
-            datetime.fromisoformat(before)
+        feed.parse_cursor(before)
     except ValueError:
         abort(400)
     return jsonify(

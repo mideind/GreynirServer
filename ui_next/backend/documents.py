@@ -153,7 +153,7 @@ def similar(aid: str) -> List[Dict[str, Any]]:
         i=aid,
     )
     seen, out = set(), []
-    for i in make_items(res, excerpts=False):
+    for i in make_items(res):
         if i["heading"] not in seen:
             seen.add(i["heading"])
             out.append(i)

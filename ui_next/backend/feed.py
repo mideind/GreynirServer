@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import json
 from datetime import datetime
+from uuid import UUID
 
 from .common import cached, clean, iso, rows
+from .stories import cluster
 from .tokens import plain
 
 PAGE_SIZE = 40
@@ -72,9 +74,9 @@ FEED_COLS = """a.id, a.heading, a.timestamp, a.author, a.num_sentences,
     r.domain, r.description"""
 
 
-def make_items(res: List[Any], excerpts: bool = True) -> List[Dict[str, Any]]:
-    """Turn article rows into feed items, optionally with excerpts and names"""
-    items = [
+def make_items(res: List[Any]) -> List[Dict[str, Any]]:
+    """Turn article rows into feed items, still without excerpts and names"""
+    return [
         dict(
             id=str(r.id),
             heading=clean(r.heading),
@@ -86,12 +88,12 @@ def make_items(res: List[Any], excerpts: bool = True) -> List[Dict[str, Any]]:
         )
         for r in res
     ]
-    if not items or not excerpts:
-        return items
+
+
+def add_excerpts(items: List[Dict[str, Any]]) -> None:
     byid = {i["id"]: i for i in items}
-    ids = list(byid)
     for aid, toks in rows(
-        "select id, tokens from articles where id = any(cast(:i as uuid[]))", i=ids
+        "select id, tokens from articles where id = any(cast(:i as uuid[]))", i=list(byid)
     ):
         ex = ""
         for pg in json.loads(toks or "[]"):
@@ -105,48 +107,34 @@ def make_items(res: List[Any], excerpts: bool = True) -> List[Dict[str, Any]]:
         if len(ex) > 210:
             ex = ex[:200].rsplit(" ", 1)[0].rstrip(",;:–-") + " …"
         byid[str(aid)]["excerpt"] = ex
+
+
+def add_names(items: List[Dict[str, Any]]) -> None:
+    byid = {i["id"]: i for i in items}
     for aid, stem, cat in rows(
         """select article_id, stem, cat from words
         where article_id = any(cast(:i as uuid[]))
         and (cat = 'entity' or (cat like 'person%%' and stem like '%% %%'))
         order by (cat = 'entity'), cnt desc, stem""".replace("%%", "%"),
-        i=ids,
+        i=list(byid),
     ):
         kind = "entity" if cat == "entity" else "person"
         byid[str(aid)]["names"].append(dict(kind=kind, name=stem))
-    return items
 
 
-def cluster(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Fold coverage of the same story by different outlets into one item.
-    Topic similarity alone is too lenient (two football matches look alike),
-    so we also require that the articles share at least two names."""
-    if len(items) < 2:
-        return items
-    byid = {i["id"]: i for i in items}
-    pairs = rows(
-        """select a.id, b.id from articles a, articles b
-        where a.id = any(cast(:i as uuid[])) and b.id = any(cast(:i as uuid[]))
-        and a.timestamp > b.timestamp and a.root_id <> b.root_id
-        and 1 - (a.topic_embedding <=> b.topic_embedding) > 0.8
-        order by a.topic_embedding <=> b.topic_embedding""",
-        i=list(byid),
-    )
-    names = {i["id"]: {(n["kind"], n["name"]) for n in i["names"]} for i in items}
-    folded: Dict[str, str] = {}
-    for x, y in pairs:
-        p, c = byid[str(x)], byid[str(y)]
-        if c["id"] in folded or p["id"] in folded or c["also"]:
-            continue
-        if len(names[p["id"]] & names[c["id"]]) >= 2:
-            folded[c["id"]] = p["id"]
-            p["also"].append(c)
-    return [i for i in items if i["id"] not in folded]
+def parse_cursor(cursor: str) -> Tuple[Optional[datetime], List[str]]:
+    """A cursor is the time that a page ends at, followed by the older articles that
+    have already been shown, since they were folded into newer ones"""
+    if not cursor:
+        return None, []
+    time, *shown = cursor.split(",")
+    return datetime.fromisoformat(time), [str(UUID(i)) for i in shown]
 
 
 @cached(90)
 def feed(topic: str, source: str, name: str, before: str) -> Dict[str, Any]:
     """The newest articles that match the filters, and a cursor to older ones"""
+    start, shown = parse_cursor(before)
     cond, kw = "", {}  # type: Tuple[str, Dict[str, Any]]
     if topic:
         cond += """ and exists (select 1 from atopics x join topics t on t.id=x.topic_id
@@ -159,9 +147,11 @@ def feed(topic: str, source: str, name: str, before: str) -> Dict[str, Any]:
         cond += """ and (a.id in (select article_id from words where stem=:name)
             or a.url in (select article_url from locations where name=:name))"""
         kw["name"] = name
-    if before:
-        cond += " and a.timestamp < :before"
-        kw["before"] = datetime.fromisoformat(before)
+    if start:
+        cond += " and a.timestamp < :start and a.id <> all(cast(:shown as uuid[]))"
+        kw.update(start=start, shown=shown)
+    # A story may go on beyond the end of the page. It is shown here in full, so we
+    # have to look at the articles of the next page as well.
     res = rows(
         "select "
         + FEED_COLS
@@ -170,9 +160,19 @@ def feed(topic: str, source: str, name: str, before: str) -> Dict[str, Any]:
         and a.num_sentences > 0 and a.timestamp <= now() at time zone 'utc'"""
         + cond
         + " order by a.timestamp desc limit :n",
-        n=PAGE_SIZE,
+        n=2 * PAGE_SIZE,
         **kw,
     )
+    end = res[PAGE_SIZE - 1].timestamp if len(res) > PAGE_SIZE else None
+    # The next page begins below this time, so all articles that have it belong here
+    on_page = {str(r.id) for r in res if end is None or r.timestamp >= end}
     items = make_items(res)
-    nxt = res[-1].timestamp.isoformat() if len(res) == PAGE_SIZE else None
-    return dict(items=cluster(items), next=nxt)
+    add_names(items)
+    items = [i for i in cluster(items) if i["id"] in on_page]
+    add_excerpts(items)
+    if end is None:
+        return dict(items=items, next=None)
+    # Those that were passed to us need not be passed on: this page skipped them, and
+    # so it ends below them
+    folded = [f["id"] for i in items for f in i["also"] if f["id"] not in on_page]
+    return dict(items=items, next=",".join([end.isoformat(), *folded]))

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import Any, Deque, Dict, List, Optional
 
+import re
 import threading
 import time
 from collections import defaultdict, deque
@@ -17,12 +18,13 @@ from db import SessionContext
 
 from .common import cached, clean, rows
 from .documents import analyse
-from .feed import FEED_COLS, make_items
+from .feed import FEED_COLS, feed, make_items
 from .subjects import photo_of
 
 MAX_QUESTION_CHARS = 256
 MAX_ALTERNATIVES = 5
 MAX_ARTICLES = 5
+MAX_HEADLINES = 8
 
 # Some query modules look for photos. As in subjects.photo_of(), they may only use
 # those already found: a new search costs money and writes to the database. The
@@ -127,8 +129,7 @@ def article_links(sources: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             where a.id = any(cast(:i as uuid[])) and r.visible and a.heading > ''
             order by a.timestamp desc""",
             i=ids,
-        ),
-        excerpts=False,
+        )
     )
 
 
@@ -164,8 +165,43 @@ def news_answer(result: Dict[str, Any]) -> Dict[str, Any]:
     )
 
 
+def count_outlets(item: Dict[str, Any]) -> int:
+    """An outlet may have several versions of the same story, which don't count"""
+    return len({i["source"]["domain"] for i in [item, *item["also"]]})
+
+
+def headlines_answer(question: str) -> Dict[str, Any]:
+    """The news module reads the headlines of RÚV. We know those of all outlets, and
+    which stories have been covered by many of them."""
+    source = "ruv.is" if re.search(r"rúv|ríkisútvarp", question.lower()) else ""
+    items = feed("", source, "", "")["items"]
+    # Sorting is stable, so the newest are first among equals
+    items = sorted(items, key=count_outlets, reverse=True)[:MAX_HEADLINES]
+    if not items:
+        raise NoAnswer
+    return dict(
+        origin="headlines",
+        source=None,
+        text="Þetta er helst í fréttum" + (" á vef RÚV" if source else ""),
+        name=None,
+        photo=None,
+        alternatives=[],
+        articles=items,
+        paragraphs=[],
+    )
+
+
+def with_unit(text: str, currency: str) -> str:
+    """The currency module answers with a bare number, or a message if it has none"""
+    if not text[:1].isdigit():
+        return text
+    return text + (" kr." if currency == "ISK" else " " + currency)
+
+
 def text_answer(result: Dict[str, Any], origin: str) -> Dict[str, Any]:
     text = clean(result["answer"])
+    if result.get("qtype") == "Currency":
+        text = with_unit(text, result["key"])
     return dict(
         origin=origin,
         source=result.get("source") if origin == "greynir" else None,
@@ -187,6 +223,8 @@ def find_answer(question: str) -> Dict[str, Any]:
     if is_answered(result):
         if result.get("qtype") in NEWS_TYPES:
             answer = news_answer(result)
+        elif result.get("qtype") == "News":
+            answer = headlines_answer(question)
         else:
             answer = text_answer(result, "greynir")
     else:

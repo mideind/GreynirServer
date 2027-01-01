@@ -269,8 +269,9 @@ export interface Inflection {
 
 /* ---- Questions ---- */
 
-/** What an answer is based on: the news, one of Greynir's other sources, or a language model */
-export type AnswerOrigin = 'news' | 'greynir' | 'gpt'
+/** What an answer is based on: the news, one of Greynir's other sources, or a language model.
+    Headlines are an answer to the question what the news is. */
+export type AnswerOrigin = 'news' | 'headlines' | 'greynir' | 'gpt'
 
 export interface Answer extends TextDocument {
   origin: AnswerOrigin

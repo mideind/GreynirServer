@@ -11,7 +11,7 @@ from sqlalchemy.exc import OperationalError
 from images import get_image_url
 
 from .common import TOWNS, cached, clean, iso, rows, utcnow
-from .feed import FEED_COLS, make_items
+from .feed import FEED_COLS, add_excerpts, add_names, make_items
 from .inflection import CATEGORY_NAMES, inflection
 
 NAME_KINDS = ("person", "place", "entity")
@@ -178,6 +178,8 @@ def mentions(kind: str, name: str, cat: str) -> Dict[str, Any]:
             i=recent[:40],
         )
     )[:25]
+    add_names(items)
+    add_excerpts(items)
     co = rows(
         """select stem as name, count(*) as n from words
         where article_id = any(cast(:i as uuid[])) and cat like 'person%'
