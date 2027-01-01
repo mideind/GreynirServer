@@ -21,7 +21,6 @@
 
 """
 
-# TODO: Switch from using apis.is
 # TODO: Bug: "30 dollarar eru 3.801 krónUR." [!!!] Fix using is_plural
 # TODO: Answer for exch rate should be of the form ISK 2000 = USD 14,65
 # TODO: "hvað eru 10 evrur í íslenskum krónum"
@@ -33,13 +32,13 @@ import cachetools
 import random
 import logging
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
 
 from icespeak import gssml
 import requests
 
 from queries import Query, QueryStateDict
 from queries.util import (
-    query_json_api,
     iceformat_float,
     gen_answer,
     is_plural,
@@ -201,37 +200,86 @@ def QCurAmountConversion(node: Node, params: QueryStateDict, result: Result) -> 
     result.op = "convert"
 
 
-_ARION_EXCHR_XML_API_URL = "https://www.arionbanki.is/markadir/gjaldmidlar/gengi/xml-export"
-
-_CURR_API_URL = "https://apis.is/currency/arion"
 _CURR_CACHE_TTL = 3600  # seconds
+_CURR_TIMEOUT = 5  # seconds
+
+# Reference rates from the Central Bank of Iceland: the latest value of each time series
+_CBI_URL = (
+    "https://www.sedlabanki.is/xmltimeseries/Default.aspx"
+    "?DagsFra=LATEST&GroupID=9&Type=xml"
+)
+# The time series that contain mid rates
+_CBI_SERIES: Mapping[str, str] = {
+    "4055": "USD",
+    "4061": "DKK",
+    "4064": "EUR",
+    "4085": "JPY",
+    "4088": "CAD",
+    "4091": "NOK",
+    "4103": "GBP",
+    "4106": "CHF",
+    "4109": "SEK",
+}
+# Series that are no longer updated keep their last value, so we need to check its age.
+# This allows for long holidays.
+_CBI_MAX_AGE = timedelta(days=14)
+
+# The European Central Bank has rates, versus the euro, for some additional currencies
+_ECB_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 
 
-def _fetch_arion_exchange_rates() -> Optional[Dict[str, float]]:
-    """Fetch exchange rate data from apis.is and cache it."""
+def _fetch_xml(url: str) -> ET.Element:
+    resp = requests.get(url, timeout=_CURR_TIMEOUT)
+    resp.raise_for_status()
+    return ET.fromstring(resp.content)
 
 
+def _fetch_cbi_rates() -> Dict[str, float]:
+    """Fetch the rates of the Central Bank of Iceland, in ISK"""
+    rates: Dict[str, float] = {}
+    oldest = datetime.now() - _CBI_MAX_AGE
+    for series in _fetch_xml(_CBI_URL).iter("TimeSeries"):
+        currency = _CBI_SERIES.get(series.get("ID", ""))
+        date = series.findtext(".//Entry/Date")
+        value = series.findtext(".//Entry/Value")
+        if currency and date and value:
+            # The date is in the form 12/30/2026 12:00:00 AM
+            if datetime.strptime(date.split()[0], "%m/%d/%Y") >= oldest:
+                rates[currency] = float(value)
+    return rates
 
+
+def _fetch_ecb_rates(eur_isk: float) -> Dict[str, float]:
+    """Fetch the rates of the European Central Bank, converted to ISK"""
+    return {
+        el.attrib["currency"]: eur_isk / float(el.attrib["rate"])
+        for el in _fetch_xml(_ECB_URL).iter()
+        if "currency" in el.attrib and "rate" in el.attrib
+    }
+
+
+# Failures are not cached, so that we recover from them as soon as possible
 @cachetools.cached(cachetools.TTLCache(1, _CURR_CACHE_TTL))
-def _fetch_exchange_rates() -> Optional[Dict[str, float]]:
-    """Fetch exchange rate data from Arion banki and cache it."""
+def _fetch_exchange_rates_or_raise() -> Dict[str, float]:
+    rates = _fetch_cbi_rates()
+    if "EUR" not in rates:
+        raise ValueError("No current rate for the euro")
     try:
-        resp = requests.get(_ARION_EXCHR_XML_API_URL, timeout=5)
-        # Parse the XML response
-        root = ET.fromstring(resp.content)
-        exchange_rates = {}
-        items_element = root.find('items')
-        if items_element is None:
-            return None
-        # Build dict mapping currency ID to sale rate
-        for currency_element in items_element.findall('Currency'):
-            currency_id = currency_element.find('mynt').text
-            sale_rate_str = currency_element.find('Solugengi').text
-            sale_rate_float = float(sale_rate_str)
-            exchange_rates[currency_id] = sale_rate_float
-        return exchange_rates
+        # The rates of the Icelandic bank take precedence
+        rates = {**_fetch_ecb_rates(rates["EUR"]), **rates}
     except Exception as e:
-        logging.warning(f"Error fetching exchange rate data from {_ARION_EXCHR_XML_API_URL}: {e}")
+        # We can do without the additional currencies
+        logging.warning(f"Error fetching exchange rate data from {_ECB_URL}: {e}")
+    rates.pop("ISK", None)
+    return rates
+
+
+def _fetch_exchange_rates() -> Optional[Dict[str, float]]:
+    """Fetch the ISK value of each currency, or None if that fails"""
+    try:
+        return _fetch_exchange_rates_or_raise()
+    except Exception as e:
+        logging.warning(f"Error fetching exchange rate data from {_CBI_URL}: {e}")
         return None
 
 
@@ -253,7 +301,8 @@ def _query_exchange_rate(curr1: str, curr2: str) -> Optional[float]:
     if xr is None:
         return None
 
-    xr["ISK"] = 1.0
+    # Make a copy, since the original is in the cache
+    xr = {**xr, "ISK": 1.0}
 
     # ISK currency index (basket), 'gengisvísitala'
     if curr1 == "GVT" and "GVT" in xr:
@@ -289,7 +338,8 @@ def sentence(state: QueryStateDict, result: Result) -> None:
             target_gender = "kk"
         elif result.op == "exchange":
             # 'Hvert er gengi evru gagnvart dollara?'
-            target_currency = result.currencies[0]
+            # The answer is an amount in the latter currency
+            target_currency = result.currencies[1]
             val = _query_exchange_rate(result.currencies[0], result.currencies[1])
             target_gender = "kk"
         elif result.op == "general":
@@ -308,11 +358,14 @@ def sentence(state: QueryStateDict, result: Result) -> None:
             raise Exception(f"Unknown operator: {result.op}")
 
         if val:
-            if target_currency == "ISK":
+            if target_currency == "ISK" and val >= 10:
                 # For ISK, round to whole numbers
                 val = round(val, 0)
-            else:
+            elif val >= 0.1:
                 val = round(val, 2)
+            else:
+                # One króna is less than a hundredth of most other currencies
+                val = round(val, 4)
             answer = iceformat_float(val)
             response = dict(answer=answer)
             if target_gender is None:
@@ -332,6 +385,7 @@ def sentence(state: QueryStateDict, result: Result) -> None:
             ).capitalize()
             voice_answer = _clean_voice_answer(voice_answer)
             q.set_answer(response, answer, voice_answer)
+            q.set_source("Seðlabanki Íslands")
         else:
             # FIXME: This error could occur under circumstances where something
             # other than currency lookup failed. Refactor.
