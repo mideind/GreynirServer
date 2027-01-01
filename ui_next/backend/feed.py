@@ -122,6 +122,19 @@ def add_names(items: List[Dict[str, Any]]) -> None:
         byid[str(aid)]["names"].append(dict(kind=kind, name=stem))
 
 
+def keep_newest(item: Dict[str, Any]) -> None:
+    """Show who else tells the story: only the newest article of each outlet. Outlets
+    often publish an article again, with the same heading or a slightly changed one."""
+    seen = {item["source"]["domain"]}
+    newest = []
+    # The newest articles come first
+    for other in item["also"]:
+        if other["source"]["domain"] not in seen:
+            seen.add(other["source"]["domain"])
+            newest.append(other)
+    item["also"] = newest
+
+
 def parse_cursor(cursor: str) -> Tuple[Optional[datetime], List[str]]:
     """A cursor is the time that a page ends at, followed by the older articles that
     have already been shown, since they were folded into newer ones"""
@@ -170,9 +183,11 @@ def feed(topic: str, source: str, name: str, before: str) -> Dict[str, Any]:
     add_names(items)
     items = [i for i in cluster(items) if i["id"] in on_page]
     add_excerpts(items)
-    if end is None:
-        return dict(items=items, next=None)
     # Those that were passed to us need not be passed on: this page skipped them, and
     # so it ends below them
     folded = [f["id"] for i in items for f in i["also"] if f["id"] not in on_page]
-    return dict(items=items, next=",".join([end.isoformat(), *folded]))
+    # This must come after the line above, or hidden articles would be on the next page
+    for item in items:
+        keep_newest(item)
+    cursor = ",".join([end.isoformat(), *folded]) if end else None
+    return dict(items=items, next=cursor)

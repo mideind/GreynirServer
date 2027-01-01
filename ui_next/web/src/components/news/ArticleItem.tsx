@@ -30,7 +30,7 @@ export function ArticleItem({ article, showDay }: { article: ArticleSummary; sho
         )}
         {also.length > 0 && (
           <div className={styles.also}>
-            <b>Sama frétt</b>
+            <b>Sama frétt víðar</b>
             <ul>
               {also.map((other) => (
                 <li key={other.id}>

@@ -165,18 +165,13 @@ def news_answer(result: Dict[str, Any]) -> Dict[str, Any]:
     )
 
 
-def count_outlets(item: Dict[str, Any]) -> int:
-    """An outlet may have several versions of the same story, which don't count"""
-    return len({i["source"]["domain"] for i in [item, *item["also"]]})
-
-
 def headlines_answer(question: str) -> Dict[str, Any]:
     """The news module reads the headlines of RÚV. We know those of all outlets, and
     which stories have been covered by many of them."""
     source = "ruv.is" if re.search(r"rúv|ríkisútvarp", question.lower()) else ""
     items = feed("", source, "", "")["items"]
     # Sorting is stable, so the newest are first among equals
-    items = sorted(items, key=count_outlets, reverse=True)[:MAX_HEADLINES]
+    items = sorted(items, key=lambda i: len(i["also"]), reverse=True)[:MAX_HEADLINES]
     if not items:
         raise NoAnswer
     return dict(
