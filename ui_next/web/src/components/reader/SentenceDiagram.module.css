@@ -19,16 +19,9 @@
   text-align: left;
 }
 .grid .phrase {
-  padding: 3px 8px 4px;
-  border-top: 3px solid var(--colour);
-  border-radius: 2px 2px 5px 5px;
-  background: color-mix(in srgb, var(--colour) 16%, var(--bg));
-  font-size: 13px;
-  font-weight: 550;
-}
-.grid .phrase:hover,
-.grid .phrase[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--colour) 38%, var(--bg));
+  padding: 4px 8px;
+  border-radius: 6px;
+  font: 600 13px/18px var(--ui);
 }
 /* The name stays in sight when a long phrase is scrolled */
 .phrase span {

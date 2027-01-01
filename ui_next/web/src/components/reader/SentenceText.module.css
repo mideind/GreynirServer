@@ -4,9 +4,6 @@
   -webkit-box-decoration-break: clone;
   cursor: pointer;
 }
-.word[data-line] {
-  background: color-mix(in srgb, var(--colour) 10%, transparent);
-}
 .word:hover {
   background: var(--pale);
 }

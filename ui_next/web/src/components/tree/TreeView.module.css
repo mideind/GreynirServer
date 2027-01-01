@@ -72,25 +72,13 @@
   white-space: nowrap;
 }
 .drawing .phrase {
-  border: 1.5px solid var(--colour);
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--colour) 16%, var(--bg));
+  border-radius: 6px;
   font: 600 13px/16px var(--ui);
-}
-.drawing .phrase:hover,
-.drawing .phrase[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--colour) 38%, var(--bg));
-}
-.drawing .phrase[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--colour);
 }
 .drawing small {
   display: block;
   font: 400 11.5px/15px var(--ui);
   color: var(--soft);
-}
-.phrase small {
-  color: var(--ink);
 }
 .shelf {
   position: absolute;
@@ -98,7 +86,6 @@
   background: var(--bg);
 }
 .drawing .word {
-  border-top: 3px solid var(--colour);
   background: var(--bg);
   font: 400 20px/26px var(--read);
 }

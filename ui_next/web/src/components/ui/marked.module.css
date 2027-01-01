@@ -1,0 +1,20 @@
+/* How words and phrases show their colour, wherever they are. The colours are in
+   src/grammar/vocabulary.ts. Words only have coloured letters, as a text where every
+   word has a line or a background is tiring to read. Phrases are boxes, and have a
+   pale background. Each element gets its own --colour, see utils/colourStyle.ts. */
+.word {
+  /* Darker than the colour itself (lighter on dark backgrounds), so that it can be read */
+  color: color-mix(in oklab, var(--colour) 72%, var(--ink));
+}
+.phrase {
+  background: color-mix(in srgb, var(--colour) 12%, var(--bg));
+  color: color-mix(in oklab, var(--colour) 72%, var(--ink));
+}
+.phrase:hover,
+.phrase[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--colour) 26%, var(--bg));
+}
+/* A word that stands out from all others, without depending on its colour */
+.highlighted {
+  background: color-mix(in srgb, var(--colour) 16%, transparent);
+}

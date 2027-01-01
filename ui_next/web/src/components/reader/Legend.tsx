@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import type { TextDocument } from '@/api/types'
 import { colourStyle } from '@/utils/colourStyle'
+import marked from '@/components/ui/marked.module.css'
 import styles from './Legend.module.css'
 import type { Marking } from './lenses'
-import markStyles from './mark.module.css'
 
 interface Props {
   document: TextDocument
@@ -28,7 +28,7 @@ export function Legend({ document, marking, solo, onToggle }: Props) {
   return (
     <div className={styles.legend}>
       {marking.categories.map(
-        ([key, { label, colour, line }]) =>
+        ([key, { label, colour }]) =>
           counts.has(key) && (
             <button
               key={key}
@@ -37,9 +37,7 @@ export function Legend({ document, marking, solo, onToggle }: Props) {
               aria-pressed={solo === key}
               onClick={() => onToggle(key)}
             >
-              <span className={markStyles.mark} data-line={line}>
-                {label}
-              </span>
+              <span className={marked.word}>{label}</span>
               <small>{counts.get(key)}</small>
             </button>
           ),

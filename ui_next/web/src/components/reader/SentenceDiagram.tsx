@@ -3,9 +3,10 @@ import type { ReactNode } from 'react'
 import type { Phrase, Token } from '@/api/types'
 import { placePhrases } from '@/grammar/diagram'
 import type { Detail } from '@/grammar/diagram'
-import { isPunctuation, wordClassName } from '@/grammar/token'
+import { isPunctuation, wordClassColour, wordClassName } from '@/grammar/token'
 import { phraseInfo } from '@/grammar/vocabulary'
 import { colourStyle } from '@/utils/colourStyle'
+import marked from '@/components/ui/marked.module.css'
 import styles from './SentenceDiagram.module.css'
 
 interface Props {
@@ -39,7 +40,7 @@ export function SentenceDiagram({ tokens, tree, detail, controls, onSelect }: Pr
             <button
               key={i}
               type="button"
-              className={styles.phrase}
+              className={`${styles.phrase} ${marked.phrase}`}
               title={phrase.name}
               aria-pressed={phrase === chosen}
               style={{
@@ -58,9 +59,13 @@ export function SentenceDiagram({ tokens, tree, detail, controls, onSelect }: Pr
             <button
               key={i}
               type="button"
-              className={styles.word}
+              className={`${styles.word} ${marked.word}`}
               data-lit={!!lit && i >= lit.first && i <= lit.last}
-              style={{ gridRow: wordRow, gridColumn: i + 1 }}
+              style={{
+                ...colourStyle(wordClassColour(token)),
+                gridRow: wordRow,
+                gridColumn: i + 1,
+              }}
               onClick={() => onSelect?.(i)}
             >
               {token.text}

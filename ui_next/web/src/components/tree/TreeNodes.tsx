@@ -7,6 +7,7 @@ import type { TreeNode } from '@/grammar/treeLayout'
 import { phraseInfo } from '@/grammar/vocabulary'
 import type { Colour } from '@/grammar/vocabulary'
 import { colourStyle } from '@/utils/colourStyle'
+import marked from '@/components/ui/marked.module.css'
 import styles from './TreeView.module.css'
 import { splitName } from './nodeSize'
 
@@ -41,7 +42,7 @@ export const PhraseNode = memo(
       <button
         type="button"
         tabIndex={-1}
-        className={styles.phrase}
+        className={`${styles.phrase} ${marked.phrase}`}
         aria-pressed={isChosen}
         style={{
           ...colourStyle(phraseInfo(phrase.tag).colour),
@@ -79,7 +80,7 @@ export const WordNode = memo(
       <button
         type="button"
         tabIndex={-1}
-        className={styles.word}
+        className={`${styles.word} ${marked.word}`}
         aria-pressed={isChosen}
         data-lit={isLit}
         style={{

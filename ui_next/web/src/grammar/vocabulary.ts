@@ -14,6 +14,7 @@ export type Colour =
   | 'var(--amber-mark)'
   | 'var(--purple-mark)'
   | 'var(--grey-mark)'
+  | 'var(--ink)'
 
 const BLUE = 'var(--blue-mark)'
 const RED = 'var(--red-mark)'
@@ -22,14 +23,12 @@ const CYAN = 'var(--cyan-mark)'
 const AMBER = 'var(--amber-mark)'
 const PURPLE = 'var(--purple-mark)'
 const GREY = 'var(--grey-mark)'
-
-/** Each category has its own line as well, for those who can't tell the colours apart */
-export type LineStyle = 'solid' | 'double' | 'dashed' | 'dotted' | 'wavy'
+/** The colour of plain text. Grey letters would look as if they were switched off. */
+const INK = 'var(--ink)'
 
 export interface Category {
   label: string
   colour: Colour
-  line: LineStyle
 }
 
 /* ---- Word classes ---- */
@@ -38,14 +37,14 @@ export type WordClass =
   'noun' | 'verb' | 'adjective' | 'pronoun' | 'preposition' | 'adverb' | 'conjunction' | 'other'
 
 export const WORD_CLASSES: Record<WordClass, Category> = {
-  noun: { label: 'Nafnorð', colour: BLUE, line: 'solid' },
-  verb: { label: 'Sagnorð', colour: RED, line: 'double' },
-  adjective: { label: 'Lýsingarorð', colour: GREEN, line: 'dashed' },
-  pronoun: { label: 'Fornöfn', colour: CYAN, line: 'dotted' },
-  preposition: { label: 'Forsetningar', colour: AMBER, line: 'wavy' },
-  adverb: { label: 'Atviksorð', colour: PURPLE, line: 'solid' },
-  conjunction: { label: 'Samtengingar', colour: AMBER, line: 'solid' },
-  other: { label: 'Önnur orð', colour: GREY, line: 'solid' },
+  noun: { label: 'Nafnorð', colour: BLUE },
+  verb: { label: 'Sagnorð', colour: RED },
+  adjective: { label: 'Lýsingarorð', colour: GREEN },
+  pronoun: { label: 'Fornöfn', colour: CYAN },
+  preposition: { label: 'Forsetningar', colour: AMBER },
+  adverb: { label: 'Atviksorð', colour: PURPLE },
+  conjunction: { label: 'Samtengingar', colour: AMBER },
+  other: { label: 'Önnur orð', colour: INK },
 }
 
 /** Categories in terminals and in BÍN: the class that each belongs to, and its name */
@@ -122,10 +121,10 @@ export interface CaseInfo extends Category {
 }
 
 export const CASES: Record<Case, CaseInfo> = {
-  nf: { label: 'Nefnifall', colour: BLUE, line: 'solid', dative: 'nefnifalli', cue: 'hér er' },
-  þf: { label: 'Þolfall', colour: AMBER, line: 'double', dative: 'þolfalli', cue: 'um' },
-  þgf: { label: 'Þágufall', colour: GREEN, line: 'dashed', dative: 'þágufalli', cue: 'frá' },
-  ef: { label: 'Eignarfall', colour: PURPLE, line: 'dotted', dative: 'eignarfalli', cue: 'til' },
+  nf: { label: 'Nefnifall', colour: BLUE, dative: 'nefnifalli', cue: 'hér er' },
+  þf: { label: 'Þolfall', colour: AMBER, dative: 'þolfalli', cue: 'um' },
+  þgf: { label: 'Þágufall', colour: GREEN, dative: 'þágufalli', cue: 'frá' },
+  ef: { label: 'Eignarfall', colour: PURPLE, dative: 'eignarfalli', cue: 'til' },
 }
 
 export const CASE_ORDER: Case[] = ['nf', 'þf', 'þgf', 'ef']
@@ -137,10 +136,10 @@ export const isCase = (s: string): s is Case => Object.hasOwn(CASES, s)
 export type Highlight = NameKind | 'number'
 
 export const HIGHLIGHTS: Record<Highlight, Category> = {
-  person: { label: 'Fólk', colour: BLUE, line: 'solid' },
-  place: { label: 'Staðir', colour: AMBER, line: 'dashed' },
-  entity: { label: 'Önnur heiti', colour: GREY, line: 'dotted' },
-  number: { label: 'Tölur og tími', colour: GREEN, line: 'double' },
+  person: { label: 'Fólk', colour: BLUE },
+  place: { label: 'Staðir', colour: AMBER },
+  entity: { label: 'Önnur heiti', colour: CYAN },
+  number: { label: 'Tölur og tími', colour: GREEN },
 }
 
 /* ---- Grammatical features ---- */
