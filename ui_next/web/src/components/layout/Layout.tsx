@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
-import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { Loading } from '@/components/ui/Loading'
+import { ROUTES } from '@/routes'
 import { Header } from './Header'
 import styles from './Layout.module.css'
 
@@ -21,7 +22,7 @@ export function Layout() {
       <footer className={styles.footer}>
         <p>
           Greynir les íslenska fréttavefi, greinir hverja setningu málfræðilega og man hverjir og
-          hvað koma þar fyrir. Miðeind ehf.
+          hvað koma þar fyrir. <Link to={ROUTES.about}>©&nbsp;Miðeind&nbsp;ehf.</Link>
         </p>
       </footer>
       <ScrollRestoration />

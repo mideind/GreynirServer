@@ -20,6 +20,7 @@ const MENU: MenuItem[] = [
     covers: ['/folk/', '/stadur/', '/heiti/', '/ord/'],
   },
   { label: 'Trjágreining', to: ROUTES.analysis, covers: [] },
+  { label: 'Um', to: ROUTES.about, covers: [] },
 ]
 
 const isCurrent = ({ to, covers }: MenuItem, pathname: string) =>

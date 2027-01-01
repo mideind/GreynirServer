@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { get, post } from './client'
 import type {
+  About,
   Article,
   FeedFilters,
   FeedPage,
@@ -38,6 +39,11 @@ export const trendingQuery = queryOptions({
 export const overviewQuery = queryOptions({
   queryKey: ['overview'],
   queryFn: () => get<Overview>(['overview']),
+})
+
+export const aboutQuery = queryOptions({
+  queryKey: ['about'],
+  queryFn: () => get<About>(['about']),
 })
 
 export const articleQuery = (id: string) =>

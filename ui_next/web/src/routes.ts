@@ -21,6 +21,7 @@ export const ROUTES = {
   word: '/ord/:category/*',
   analysis: '/trjagreining',
   answer: '/spurning',
+  about: '/um',
 }
 
 export function feedPath(query: FeedQuery = {}): string {

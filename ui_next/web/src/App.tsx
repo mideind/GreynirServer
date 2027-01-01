@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { ApiError } from './api/client'
 import { Layout } from './components/layout/Layout'
+import { AboutPage } from './pages/AboutPage'
 import { AnalysisPage } from './pages/AnalysisPage'
 import { AnswerPage } from './pages/AnswerPage'
 import { ArticlePage } from './pages/ArticlePage'
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
           { path: ROUTES.word, element: <WordPage /> },
           { path: ROUTES.analysis, element: <AnalysisPage /> },
           { path: ROUTES.answer, element: <AnswerPage /> },
+          { path: ROUTES.about, element: <AboutPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

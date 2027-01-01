@@ -65,3 +65,12 @@
     margin: 0 -10px 0 0;
   }
 }
+
+/* The menu only just fits on the smallest phones */
+@media (max-width: 400px) {
+  .menu {
+    justify-content: space-between;
+    gap: 0;
+    font-size: clamp(14px, 4.1vw, 16px);
+  }
+}

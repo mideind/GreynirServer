@@ -303,6 +303,18 @@ export interface QuestionResult {
   answer: Answer | null
 }
 
+/* ---- About ---- */
+
+export interface About {
+  /** The number of articles that Greynir has analyzed */
+  articles: number
+  /** The share of recent sentences that it found a tree for */
+  parsed: number | null
+  sources: string[]
+  /** The software that it runs on, with its repository on GitHub */
+  versions: { name: string; version: string; repository: string }[]
+}
+
 /* ---- Search ---- */
 
 export type SearchTarget =

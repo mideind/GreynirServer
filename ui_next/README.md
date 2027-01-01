@@ -41,6 +41,7 @@ Before committing, `pnpm check` runs the formatter, linter, type checker and tes
 | `components/tree/`     | Sentence trees to move around in and zoom. Knows nothing about where they come from |
 | `components/news/`     | Lists, charts and maps of what is in the news                                       |
 | `components/answer/`   | Answers to questions, always with their origin                                      |
+| `components/about/`    | What Greynir is, for the page about it                                              |
 | `components/analysis/` | Analysis of the user's own text                                                     |
 | `pages/`               | One component for each kind of page. They fetch data and arrange components         |
 | `routes.ts`            | All addresses. Links are made with its functions, never by hand                     |
