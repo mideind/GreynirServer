@@ -12,15 +12,15 @@ import styles from './SentenceTree.module.css'
 import { TokenCard } from './TokenCard'
 import type { Position } from './useReader'
 
-interface CommonProps {
+interface WordProps {
   sentence: Sentence
-  controls: ReactNode
   selected?: Position | null
   onSelect?: (sentence: Sentence, index: number) => void
 }
 
-interface Props extends CommonProps {
+interface Props extends WordProps {
   tree: Phrase
+  controls?: ReactNode
   wordLabel: (token: Token) => string
   note?: ReactNode
 }
@@ -28,39 +28,61 @@ interface Props extends CommonProps {
 const wordClassLabel = (token: Token) => (isPunctuation(token) ? '' : wordClassName(token))
 const terminalLabel = (token: Token) => (isPunctuation(token) ? '' : (token.terminal ?? ''))
 
-/** The tree with the phrases that are taught in school */
-export function SimpleTree(props: CommonProps & { tree: Phrase }) {
-  return <ExpandableTree wordLabel={wordClassLabel} {...props} />
+interface SimpleTreeProps extends WordProps {
+  tree: Phrase
+  controls: ReactNode
+  onShowParseTree: () => void
 }
 
-/** The tree as the parser builds it, with every rule of its grammar that was used */
-export function GrammarTree({ sentence, controls, ...props }: CommonProps) {
-  const { data, isPending } = useQuery(grammarTreeQuery(sentenceText(sentence)))
-  if (!data)
-    return (
-      <div className={styles.waiting}>
-        {controls}
-        {isPending ? (
-          <Loading>Greini setninguna aftur …</Loading>
-        ) : (
-          <p>Ekki tókst að búa til ítarlegt tré fyrir þessa setningu.</p>
-        )}
-      </div>
-    )
+/** The tree with the phrases that are taught in school */
+export function SimpleTree({ onShowParseTree, ...props }: SimpleTreeProps) {
   return (
-    <ExpandableTree
-      {...props}
-      // It has usually been split into the same words as before
-      sentence={isSameText(sentence, data.sentence) ? sentence : data.sentence}
-      tree={data.tree}
-      wordLabel={terminalLabel}
-      controls={controls}
-      note={
-        data.combinations > 1
-          ? `Greynir valdi þetta tré úr ${formatApproximately(data.combinations)} mögulegum. Heitin eru úr málfræði hans sjálfs.`
-          : 'Heiti liðanna eru úr málfræði Greynis sjálfs.'
-      }
-    />
+    <>
+      <ExpandableTree wordLabel={wordClassLabel} {...props} />
+      <button type="button" className={styles.link} onClick={onShowParseTree}>
+        Sýna þáttunartré Greynis
+      </button>
+    </>
+  )
+}
+
+interface ParseTreeProps extends WordProps {
+  /** Go back to the simple tree */
+  onLeave: () => void
+}
+
+/** The tree as the parser builds it, with every rule of its grammar that was used. Most
+    users aren't expected to understand it, so it says what it is and how to get back. */
+export function ParseTree({ sentence, onLeave, ...props }: ParseTreeProps) {
+  const { data, isPending } = useQuery(grammarTreeQuery(sentenceText(sentence)))
+  return (
+    <div className={styles.parse}>
+      <h3>Þáttunartré</h3>
+      <p className={styles.explanation}>
+        Þetta er hrá niðurstaða þáttarans, með heitum úr málfræði Greynis. Hún nýtist helst þeim sem
+        vinna að málfræðinni eða leita að villum.{' '}
+        <button type="button" className={styles.link} onClick={onLeave}>
+          Sýna einfalt tré
+        </button>
+      </p>
+      {data ? (
+        <ExpandableTree
+          {...props}
+          // It has usually been split into the same words as before
+          sentence={isSameText(sentence, data.sentence) ? sentence : data.sentence}
+          tree={data.tree}
+          wordLabel={terminalLabel}
+          note={
+            data.combinations > 1 &&
+            `Greynir valdi þetta tré úr ${formatApproximately(data.combinations)} mögulegum.`
+          }
+        />
+      ) : isPending ? (
+        <Loading>Greini setninguna aftur …</Loading>
+      ) : (
+        <p>Ekki tókst að búa til þáttunartré fyrir þessa setningu.</p>
+      )}
+    </div>
   )
 }
 

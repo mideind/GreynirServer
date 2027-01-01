@@ -116,18 +116,14 @@ export const TOKEN_KIND_NAMES: Partial<Record<TokenKind, string>> = {
 export interface CaseInfo extends Category {
   /** The name in the dative, as in "stendur í þolfalli" */
   dative: string
-  /** The word that schoolchildren put in front of a noun to find its case */
-  cue: string
 }
 
 export const CASES: Record<Case, CaseInfo> = {
-  nf: { label: 'Nefnifall', colour: BLUE, dative: 'nefnifalli', cue: 'hér er' },
-  þf: { label: 'Þolfall', colour: AMBER, dative: 'þolfalli', cue: 'um' },
-  þgf: { label: 'Þágufall', colour: GREEN, dative: 'þágufalli', cue: 'frá' },
-  ef: { label: 'Eignarfall', colour: PURPLE, dative: 'eignarfalli', cue: 'til' },
+  nf: { label: 'Nefnifall', colour: BLUE, dative: 'nefnifalli' },
+  þf: { label: 'Þolfall', colour: AMBER, dative: 'þolfalli' },
+  þgf: { label: 'Þágufall', colour: GREEN, dative: 'þágufalli' },
+  ef: { label: 'Eignarfall', colour: PURPLE, dative: 'eignarfalli' },
 }
-
-export const CASE_ORDER: Case[] = ['nf', 'þf', 'þgf', 'ef']
 
 export const isCase = (s: string): s is Case => Object.hasOwn(CASES, s)
 

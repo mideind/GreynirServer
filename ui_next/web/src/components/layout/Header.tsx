@@ -19,7 +19,7 @@ const MENU: MenuItem[] = [
     to: ROUTES.overview,
     covers: ['/folk/', '/stadur/', '/heiti/', '/ord/'],
   },
-  { label: 'Málfræði', to: ROUTES.grammar, covers: [] },
+  { label: 'Trjágreining', to: ROUTES.analysis, covers: [] },
 ]
 
 const isCurrent = ({ to, covers }: MenuItem, pathname: string) =>

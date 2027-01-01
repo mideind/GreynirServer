@@ -303,7 +303,7 @@ export interface QuestionResult {
   answer: Answer | null
 }
 
-/* ---- Search and quiz ---- */
+/* ---- Search ---- */
 
 export type SearchTarget =
   | { type: 'article'; id: string }
@@ -319,12 +319,4 @@ export interface SearchHit {
 export interface SearchGroup {
   label: string
   hits: SearchHit[]
-}
-
-export interface QuizQuestion {
-  sentence: Sentence
-  /** Index of the word to ask about */
-  token: number
-  answer: Case
-  article: ArticleLink
 }

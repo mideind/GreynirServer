@@ -1,7 +1,8 @@
 .form label {
   display: block;
-  max-width: 46em;
   margin-bottom: 10px;
+  /* On small screens, avoid a last line with only a word or two */
+  text-wrap: pretty;
 }
 .form textarea {
   width: 100%;
@@ -10,17 +11,15 @@
   border-radius: 10px;
   background: var(--bg);
   font: 400 21px/1.5 var(--read);
+  display: block;
+  margin-bottom: 12px;
   resize: vertical;
 }
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin-top: 10px;
+.examples {
+  margin-top: 18px;
 }
-.example {
-  padding: 2px 0;
+.examples button {
+  padding: 3px 0;
   border: 0;
   background: none;
   font-size: 15px;
@@ -29,7 +28,7 @@
   text-decoration-color: var(--link-line);
   text-underline-offset: 0.18em;
 }
-.example:hover {
+.examples button:hover {
   color: var(--link);
 }
 .status {

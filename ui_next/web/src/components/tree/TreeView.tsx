@@ -217,7 +217,7 @@ export function TreeView({
             </button>
           </>
         ) : (
-          <p>{note ?? 'Dragðu tréð til og smelltu á liði og orð til að vita meira um þau.'}</p>
+          <p>{note || 'Dragðu tréð til og smelltu á liði og orð til að vita meira um þau.'}</p>
         )}
       </div>
     </div>

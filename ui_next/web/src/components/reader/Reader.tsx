@@ -8,12 +8,15 @@ import { SentenceList } from './SentenceList'
 import { SentenceText } from './SentenceText'
 import { TokenCard } from './TokenCard'
 import { LENSES, markingOf } from './lenses'
+import type { Structure } from './structures'
 import { useReader } from './useReader'
 
 interface Props {
   document: TextDocument
   /** A sentence to begin by showing the structure of */
   initialSentence?: Sentence
+  /** How to show the structure of sentences until the user has chosen otherwise */
+  initialStructure?: Structure
   /** Above and below the text */
   header?: ReactNode
   footer?: ReactNode
@@ -22,7 +25,14 @@ interface Props {
 }
 
 /** A text to read, look at through different lenses, and click on for the grammar of each word */
-export function Reader({ document, initialSentence, header, footer, aside }: Props) {
+export function Reader({
+  document,
+  initialSentence,
+  initialStructure,
+  header,
+  footer,
+  aside,
+}: Props) {
   const [state, { setLens, toggleSolo, select, deselect, toggleDiagram, reveal }] =
     useReader(initialSentence)
   const { lens, solo, selected } = state
@@ -54,6 +64,7 @@ export function Reader({ document, initialSentence, header, footer, aside }: Pro
             view={view}
             open={state.open}
             revealed={state.revealed}
+            initialStructure={initialStructure}
             onToggle={toggleDiagram}
           />
         ) : (

@@ -44,24 +44,26 @@ export function TextAnalysis() {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <div className={styles.actions}>
-          <Button primary type="submit">
-            Greina textann
-          </Button>
-          <Muted as="span">Eða prófaðu:</Muted>
-          {EXAMPLES.map((example) => (
-            <button
-              key={example}
-              type="button"
-              className={styles.example}
-              onClick={() => {
-                setText(example)
-                run(example)
-              }}
-            >
-              {example}
-            </button>
-          ))}
+        <Button primary type="submit">
+          Greina textann
+        </Button>
+        <div className={styles.examples}>
+          <Muted>Eða prófaðu:</Muted>
+          <ul>
+            {EXAMPLES.map((example) => (
+              <li key={example}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setText(example)
+                    run(example)
+                  }}
+                >
+                  {example}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </form>
       <p className={styles.status} role="status">
@@ -73,6 +75,7 @@ export function TextAnalysis() {
           key={submittedAt}
           document={data}
           initialSentence={data.paragraphs.flat().find((sentence) => sentence.tree)}
+          initialStructure="tree"
           aside={
             <p className={styles.hint}>
               Smelltu á orð til að sjá orðflokk, beygingu og hlutverk þess í setningunni.

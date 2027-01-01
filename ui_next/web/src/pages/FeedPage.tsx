@@ -12,7 +12,7 @@ import { Column, Columns } from '@/components/ui/Columns'
 import { Loading } from '@/components/ui/Loading'
 import { PageTitle } from '@/components/ui/PageHeading'
 import { Section } from '@/components/ui/Section'
-import { feedPath, feedQueryFrom, namePath, quizPath } from '@/routes'
+import { feedPath, feedQueryFrom, namePath } from '@/routes'
 import styles from './FeedPage.module.css'
 
 export function FeedPage() {
@@ -72,10 +72,6 @@ function Trending() {
             </span>
           ))}
         </p>
-      </Section>
-      <Section title="Í hvaða falli er orðið?" tinted>
-        <p className={styles.promotion}>Spreyttu þig á setningum úr fréttum dagsins.</p>
-        <ButtonLink to={quizPath}>Æfa föllin</ButtonLink>
       </Section>
     </Column>
   )

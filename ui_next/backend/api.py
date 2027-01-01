@@ -10,7 +10,7 @@ import os
 from flask import Blueprint, abort, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
-from . import BASE, documents, feed, inflection, questions, quiz, search, subjects, trees
+from . import BASE, documents, feed, inflection, questions, search, subjects, trees
 from .common import clean
 
 MAX_ANALYSIS_CHARS = 1200
@@ -121,11 +121,6 @@ def post_answer() -> Any:
         return jsonify(questions.ask(question, visitor=request.remote_addr or ""))
     except questions.TooManyQuestions:
         abort(429)
-
-
-@api.get("/quiz")
-def get_quiz() -> Any:
-    return jsonify(quiz.quiz_question() or abort(503))
 
 
 @api.get("/source-icons/<path:fname>")

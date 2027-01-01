@@ -12,7 +12,6 @@ import type {
   NameSubject,
   Overview,
   QuestionResult,
-  QuizQuestion,
   SearchGroup,
   TextDocument,
   Trending,
@@ -87,14 +86,6 @@ export const answerQuery = (question: string) =>
     staleTime: Infinity,
     gcTime: 60 * 60 * 1000,
     retry: false,
-  })
-
-/** Every round is a new question, so rounds must have different numbers */
-export const quizQuery = (round: number) =>
-  queryOptions({
-    queryKey: ['quiz', round],
-    queryFn: () => get<QuizQuestion>(['quiz']),
-    staleTime: Infinity,
   })
 
 export const MAX_ANALYSIS_LENGTH = 1200

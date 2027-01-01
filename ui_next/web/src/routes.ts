@@ -19,7 +19,7 @@ export const ROUTES = {
   place: `/${NAME_SLUGS.place}/*`,
   entity: `/${NAME_SLUGS.entity}/*`,
   word: '/ord/:category/*',
-  grammar: '/malfraedi',
+  analysis: '/trjagreining',
   answer: '/spurning',
 }
 
@@ -62,8 +62,6 @@ export const ASKED = { asked: true }
 
 export const isAsked = (state: unknown) =>
   typeof state === 'object' && state !== null && 'asked' in state && state.asked === true
-
-export const quizPath = ROUTES.grammar + '#aefa'
 
 export function targetPath(target: SearchTarget): string {
   switch (target.type) {
