@@ -27,6 +27,7 @@
   max-height: 100vh;
   overflow-y: auto;
   scrollbar-width: thin;
+  scrollbar-gutter: stable;
   padding: 16px 4px 32px;
 }
 .panel > * + * {
@@ -52,6 +53,7 @@
     z-index: 10;
     max-height: 62vh;
     overflow: auto;
+    scrollbar-gutter: stable;
     border-radius: 16px 16px 0 0;
     background: var(--panel);
     box-shadow: 0 -10px 40px #0c1a3333;

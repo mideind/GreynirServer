@@ -64,6 +64,11 @@
 * {
   box-sizing: border-box;
 }
+/* Keep room for the scrollbar, so that the page doesn't shift sideways when it appears.
+   Other elements that scroll when their contents grow do the same. */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background: var(--bg);
