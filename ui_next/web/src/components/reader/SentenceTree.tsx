@@ -40,7 +40,7 @@ export function SimpleTree({ onShowParseTree, ...props }: SimpleTreeProps) {
     <>
       <ExpandableTree wordLabel={wordClassLabel} {...props} />
       <button type="button" className={styles.link} onClick={onShowParseTree}>
-        Sýna þáttunartré Greynis
+        Sýna innra þáttunartré Greynis
       </button>
     </>
   )
@@ -57,7 +57,7 @@ export function ParseTree({ sentence, onLeave, ...props }: ParseTreeProps) {
   const { data, isPending } = useQuery(grammarTreeQuery(sentenceText(sentence)))
   return (
     <div className={styles.parse}>
-      <h3>Þáttunartré</h3>
+      <h3>Innra þáttunartré</h3>
       <p className={styles.explanation}>
         Þetta er hrá niðurstaða þáttarans, með heitum úr málfræði Greynis. Hún nýtist helst þeim sem
         vinna að málfræðinni eða leita að villum.{' '}
