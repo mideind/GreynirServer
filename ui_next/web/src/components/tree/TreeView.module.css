@@ -1,0 +1,134 @@
+/* The fonts and the padding of nodes must match nodeSize.ts, which works out their width */
+.tree {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font: 400 16px/1.4 var(--ui);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.buttons {
+  display: flex;
+  gap: 6px;
+}
+.buttons button {
+  min-width: 34px;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+.canvas {
+  position: relative;
+  overflow: hidden;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  /* A finger that moves up or down scrolls the page */
+  touch-action: pan-y;
+}
+.canvas:active {
+  cursor: grabbing;
+}
+.tree[data-fill='true'] {
+  flex: 1;
+  min-height: 0;
+}
+.tree[data-fill='true'] .canvas {
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+}
+.drawing {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.branches {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.branches path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--grey-mark) 60%, var(--bg));
+  stroke-width: 1.5px;
+}
+.drawing button {
+  position: absolute;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.drawing .phrase {
+  border: 1.5px solid var(--colour);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--colour) 16%, var(--bg));
+  font: 600 13px/16px var(--ui);
+}
+.drawing .phrase:hover,
+.drawing .phrase[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--colour) 38%, var(--bg));
+}
+.drawing .phrase[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--colour);
+}
+.drawing small {
+  display: block;
+  font: 400 11.5px/15px var(--ui);
+  color: var(--soft);
+}
+.phrase small {
+  color: var(--ink);
+}
+.shelf {
+  position: absolute;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.drawing .word {
+  border-top: 3px solid var(--colour);
+  background: var(--bg);
+  font: 400 20px/26px var(--read);
+}
+.drawing .word:hover,
+.drawing .word[data-lit='true'] {
+  background: var(--pale);
+}
+.drawing .word[aria-pressed='true'] {
+  background: var(--pale);
+  box-shadow: inset 0 0 0 2px var(--link-line);
+}
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 4px 20px;
+  min-height: 3em;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.caption p {
+  flex: 1 1 260px;
+  max-width: 46em;
+}
+.caption button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { quizQuery } from '@/api/queries'
 import type { Case, QuizQuestion } from '@/api/types'
-import { SentenceDiagram } from '@/components/reader/SentenceDiagram'
+import { SentenceStructure } from '@/components/reader/SentenceStructure'
 import { Button } from '@/components/ui/Button'
 import { Loading } from '@/components/ui/Loading'
 import { Muted } from '@/components/ui/Muted'
@@ -129,7 +129,7 @@ function Feedback({ question, isRight, score, onNext }: FeedbackProps) {
       </Muted>
       {showsDiagram && sentence.tree && (
         <div className={styles.diagram}>
-          <SentenceDiagram tokens={sentence.tokens} tree={sentence.tree} />
+          <SentenceStructure sentence={sentence} tree={sentence.tree} />
         </div>
       )}
     </div>

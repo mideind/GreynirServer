@@ -10,7 +10,7 @@ import os
 from flask import Blueprint, abort, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
-from . import BASE, documents, feed, inflection, questions, quiz, search, subjects
+from . import BASE, documents, feed, inflection, questions, quiz, search, subjects, trees
 from .common import clean
 
 MAX_ANALYSIS_CHARS = 1200
@@ -92,12 +92,22 @@ def get_search() -> Any:
     return jsonify(search.search(request.args.get("q", "")))
 
 
-@api.post("/analysis")
-def post_analysis() -> Any:
+def text_to_parse() -> str:
     txt = str((request.get_json(silent=True) or {}).get("text", "")).strip()
     if not txt or len(txt) > MAX_ANALYSIS_CHARS:
         abort(400)
-    return jsonify(documents.analyse(txt))
+    return txt
+
+
+@api.post("/analysis")
+def post_analysis() -> Any:
+    return jsonify(documents.analyse(text_to_parse()))
+
+
+@api.post("/trees")
+def post_tree() -> Any:
+    """The full parse tree of one sentence. A POST, to keep crawlers from the parser."""
+    return jsonify(trees.grammar_tree(text_to_parse()))
 
 
 @api.post("/answers")

@@ -1,0 +1,40 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 14px 18px;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--ui);
+  overscroll-behavior: contain;
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 10px;
+}
+.header p {
+  overflow: hidden;
+  font: 400 19px/1.4 var(--read);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header button {
+  flex: none;
+  padding: 5px 14px;
+}
+.content {
+  flex: 1;
+  min-height: 0;
+}

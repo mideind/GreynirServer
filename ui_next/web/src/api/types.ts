@@ -79,12 +79,22 @@ export interface Phrase {
   first: number
   last: number
   children: (Phrase | number)[]
+  /** What the parser thought of it. Only in full trees. */
+  score?: number
 }
 
 export interface Sentence {
   tokens: Token[]
   /** Null if the parser found no complete analysis */
   tree: Phrase | null
+}
+
+/** A sentence with its full parse tree, where phrases have the names of the parser's own grammar */
+export interface GrammarTree {
+  sentence: Sentence
+  tree: Phrase
+  /** The number of trees that the parser had to choose from */
+  combinations: number
 }
 
 export interface TextDocument {

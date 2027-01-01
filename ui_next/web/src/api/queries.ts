@@ -5,6 +5,7 @@ import type {
   FeedFilters,
   FeedPage,
   FeedQuery,
+  GrammarTree,
   Inflection,
   NameBrief,
   NameKind,
@@ -97,5 +98,14 @@ export const quizQuery = (round: number) =>
   })
 
 export const MAX_ANALYSIS_LENGTH = 1200
+
+/** The full tree of a sentence, or null if it doesn't parse. This keeps the parser busy for a while. */
+export const grammarTreeQuery = (text: string) =>
+  queryOptions({
+    queryKey: ['tree', text],
+    queryFn: () => post<GrammarTree | null>(['trees'], { text }),
+    staleTime: Infinity,
+    retry: false,
+  })
 
 export const analyse = (text: string) => post<TextDocument>(['analysis'], { text })

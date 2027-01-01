@@ -1,0 +1,25 @@
+.waiting {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  font: 400 16px/1.4 var(--ui);
+}
+.large {
+  display: flex;
+  gap: 20px;
+  height: 100%;
+}
+.card {
+  flex: 0 0 380px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 960px) {
+  .large {
+    flex-direction: column;
+  }
+  .card {
+    flex: 0 1 45%;
+  }
+}

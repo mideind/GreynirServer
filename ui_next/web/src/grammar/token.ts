@@ -1,5 +1,5 @@
 /* What a token is: its word class, case and other features, in words */
-import type { Case, NameLink, TextDocument, Token, TokenKind } from '@/api/types'
+import type { Case, NameLink, Sentence, TextDocument, Token, TokenKind } from '@/api/types'
 import { formatNumber } from '@/utils/format'
 import { parseTerminal } from './terminal'
 import {
@@ -34,6 +34,10 @@ const NOUNS: ReadonlySet<string> = new Set(['kk', 'kvk', 'hk'])
 const UNINFLECTED: ReadonlySet<string> = new Set(['fs', 'ao', 'eo', 'st', 'stt', 'nhm', 'uh'])
 
 export const isPunctuation = (token: Token) => token.kind === 'PUNCTUATION'
+
+/** A sentence as it is written */
+export const sentenceText = ({ tokens }: Sentence) =>
+  tokens.map(({ text, spaceBefore }) => (spaceBefore ? ' ' : '') + text).join('')
 
 export const isNoun = (token: Token) => !!token.word && NOUNS.has(token.word.category)
 

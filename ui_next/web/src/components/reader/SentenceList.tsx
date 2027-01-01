@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { Sentence, TextDocument } from '@/api/types'
 import { isPunctuation } from '@/grammar/token'
-import { SentenceDiagram } from './SentenceDiagram'
 import styles from './SentenceList.module.css'
+import { SentenceStructure } from './SentenceStructure'
 import { SentenceText } from './SentenceText'
 import type { TextView } from './SentenceText'
 
@@ -68,10 +68,11 @@ function SentenceRow({ sentence, view, isOpen, isRevealed, onToggle }: RowProps)
       )}
       {sentence.tree && isOpen && (
         <div className={styles.diagram}>
-          <SentenceDiagram
-            tokens={sentence.tokens}
+          <SentenceStructure
+            sentence={sentence}
             tree={sentence.tree}
-            onSelect={(index) => view.onSelect(sentence, index)}
+            selected={view.selected}
+            onSelect={view.onSelect}
           />
         </div>
       )}

@@ -49,6 +49,13 @@ export function formatNumber(value: number | string): string {
   return whole.replace(/\B(?=(\d{3})+$)/g, '.') + (decimals ? ',' + decimals : '')
 }
 
+/** "576", or "um 10¹²" for numbers that are too large to grasp */
+export function formatApproximately(n: number): string {
+  if (n < 1e9) return formatNumber(Math.round(n))
+  const exponent = [...String(Math.round(Math.log10(n)))]
+  return 'um 10' + exponent.map((digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)]).join('')
+}
+
 /** "1 frétt", "2 fréttir", "21 frétt": numbers that end in one are singular, except eleven */
 export function formatArticleCount(n: number): string {
   const singular = n % 10 === 1 && n % 100 !== 11

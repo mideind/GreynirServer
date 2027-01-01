@@ -31,18 +31,19 @@ Before committing, `pnpm check` runs the formatter, linter, type checker and tes
 
 ## How the front end is organized
 
-| Folder in `web/src`   | Contents                                                                         |
-| --------------------- | -------------------------------------------------------------------------------- |
-| `api/`                | The types of the JSON, and the queries that fetch it. Nothing else calls `fetch` |
-| `grammar/`            | What tokens and trees mean. Plain functions without React, with tests            |
-| `components/ui/`      | Buttons, columns and the like, which know nothing about Greynir                  |
-| `components/word/`    | `WordCard`: the one way to present a word and its inflection                     |
-| `components/reader/`  | Texts to read, click on and see the structure of                                 |
-| `components/news/`    | Lists, charts and maps of what is in the news                                    |
-| `components/answer/`  | Answers to questions, always with their origin                                   |
-| `components/grammar/` | Text analysis and the quiz on cases                                              |
-| `pages/`              | One component for each kind of page. They fetch data and arrange components      |
-| `routes.ts`           | All addresses. Links are made with its functions, never by hand                  |
+| Folder in `web/src`   | Contents                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `api/`                | The types of the JSON, and the queries that fetch it. Nothing else calls `fetch`    |
+| `grammar/`            | What tokens and trees mean. Plain functions without React, with tests               |
+| `components/ui/`      | Buttons, columns and the like, which know nothing about Greynir                     |
+| `components/word/`    | `WordCard`: the one way to present a word and its inflection                        |
+| `components/reader/`  | Texts to read, click on and see the structure of                                    |
+| `components/tree/`    | Sentence trees to move around in and zoom. Knows nothing about where they come from |
+| `components/news/`    | Lists, charts and maps of what is in the news                                       |
+| `components/answer/`  | Answers to questions, always with their origin                                      |
+| `components/grammar/` | Text analysis and the quiz on cases                                                 |
+| `pages/`              | One component for each kind of page. They fetch data and arrange components         |
+| `routes.ts`           | All addresses. Links are made with its functions, never by hand                     |
 
 Components have their styles beside them in a CSS module. Colours are named in
 `styles/global.css`; which of them stands for what is decided in `grammar/vocabulary.ts`.
