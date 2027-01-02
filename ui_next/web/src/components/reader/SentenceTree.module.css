@@ -1,0 +1,41 @@
+.parse {
+  font: 400 16px/1.4 var(--ui);
+}
+.parse h3 {
+  font-size: 16px;
+}
+.explanation {
+  max-width: 46em;
+  margin: 2px 0 14px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: 400 15px/1.4 var(--ui);
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.large {
+  display: flex;
+  gap: 20px;
+  height: 100%;
+}
+.card {
+  flex: 0 0 380px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 960px) {
+  .large {
+    flex-direction: column;
+  }
+  .card {
+    flex: 0 1 45%;
+  }
+}

@@ -1,0 +1,47 @@
+.form label {
+  display: block;
+  margin-bottom: 10px;
+  /* On small screens, avoid a last line with only a word or two */
+  text-wrap: pretty;
+}
+.form textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--soft);
+  border-radius: 10px;
+  background: var(--bg);
+  font: 400 21px/1.5 var(--read);
+  display: block;
+  margin-bottom: 12px;
+  resize: vertical;
+}
+.examples {
+  margin-top: 18px;
+}
+.examples button {
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 0.18em;
+}
+.examples button:hover {
+  color: var(--link);
+}
+.status {
+  margin-top: 18px;
+  color: var(--soft);
+}
+.hint {
+  color: var(--soft);
+}
+
+/* Room for a finger */
+@media (pointer: coarse) {
+  .examples button {
+    padding: 9px 0;
+  }
+}

@@ -1,0 +1,11 @@
+/* Most answers are quick: only say something if this one isn't */
+.loading {
+  padding: 28px 0;
+  color: var(--soft);
+  animation: appear 0.2s 0.4s both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

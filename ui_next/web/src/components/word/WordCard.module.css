@@ -1,0 +1,78 @@
+.card {
+  position: relative;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--soft);
+}
+.word {
+  padding-right: 28px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.wordClass {
+  margin-top: 4px;
+  color: var(--soft);
+}
+.wordClass::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  margin-right: 7px;
+  border-radius: 2px;
+  background: var(--colour);
+  vertical-align: middle;
+}
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 16px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.details div {
+  display: contents;
+}
+.details dt {
+  color: var(--soft);
+}
+.details dd {
+  font-weight: 550;
+}
+.explanation {
+  margin-top: 16px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  font: 400 17px/1.45 var(--read);
+}
+.extras {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.extras:empty,
+.actions:empty {
+  display: none;
+}

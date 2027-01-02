@@ -106,6 +106,11 @@ jobs:
       # captured logs in full.
       run: |
         uv run python -m pytest -vv -ra
+    - name: Test the back end of ui_next
+      # Separately, as importing it makes all database connections of the process
+      # read-only, which the other tests can't live with
+      run: |
+        uv run python -m pytest -vv -ra ui_next/tests
     - name: Run curlylint on templates
       run: |
         uv run curlylint templates/*
@@ -125,3 +130,22 @@ jobs:
       env:
         SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }} # required
       if: failure() # Pick up event if the job fails
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui_next/web
+    steps:
+    - uses: actions/checkout@v4
+    - uses: pnpm/action-setup@v4
+      with:
+        package_json_file: ui_next/web/package.json
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 26
+        cache: pnpm
+        cache-dependency-path: ui_next/web/pnpm-lock.yaml
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm check
+    - run: pnpm build

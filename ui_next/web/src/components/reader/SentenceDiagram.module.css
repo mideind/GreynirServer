@@ -1,0 +1,56 @@
+.diagram {
+  min-width: 0;
+  padding: 4px 0 10px;
+  font: 400 16px/1.4 var(--ui);
+}
+.scroll {
+  overflow-x: auto;
+  margin-top: 10px;
+  padding-bottom: 8px;
+}
+.grid {
+  display: inline-grid;
+  justify-content: start;
+  gap: 3px;
+  min-width: 100%;
+}
+.grid button {
+  border: 0;
+  text-align: left;
+}
+.grid .phrase {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font: 600 13px/18px var(--ui);
+}
+/* The name stays in sight when a long phrase is scrolled */
+.phrase span {
+  position: sticky;
+  left: 8px;
+  white-space: nowrap;
+}
+.word {
+  padding: 8px 8px 4px;
+  background: none;
+  font: 400 20px/1.2 var(--read);
+  white-space: nowrap;
+}
+.word:hover {
+  border-radius: 5px;
+  background: var(--panel);
+}
+.word[data-lit='true'] {
+  border-radius: 5px;
+  background: var(--pale);
+}
+.word small {
+  display: block;
+  font: 400 12px/1.4 var(--ui);
+  color: var(--soft);
+}
+.caption {
+  max-width: 46em;
+  min-height: 3em;
+  margin-top: 8px;
+  font-size: 15px;
+}

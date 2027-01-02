@@ -1,0 +1,44 @@
+.text {
+  max-width: 38em;
+  font: 400 19px/1.55 var(--read);
+}
+.text section + section {
+  margin-top: 36px;
+}
+.text h2 {
+  margin-bottom: 8px;
+  font: 700 20px/1.3 var(--ui);
+  letter-spacing: -0.01em;
+}
+.text p + p,
+.text ul,
+.text blockquote {
+  margin-top: 0.7em;
+}
+.text li {
+  padding-left: 1em;
+  text-indent: -1em;
+}
+.text li + li {
+  margin-top: 0.4em;
+}
+.text li::before {
+  content: '–';
+  display: inline-block;
+  width: 1em;
+  text-indent: 0;
+  color: var(--soft);
+}
+.text .lead {
+  font-size: 24px;
+  line-height: 1.4;
+}
+.text blockquote {
+  margin-inline: 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--line);
+}
+.text cite {
+  font-style: normal;
+  white-space: nowrap;
+}

@@ -1,0 +1,18 @@
+.photo {
+  width: min-content;
+  min-width: 120px;
+  margin: 0;
+}
+.photo img {
+  display: block;
+  max-width: none;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.photo figcaption {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}

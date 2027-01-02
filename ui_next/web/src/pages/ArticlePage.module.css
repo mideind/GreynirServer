@@ -1,0 +1,36 @@
+.header h1 {
+  margin: 14px 0;
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: 720;
+  line-height: 1.09;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.author {
+  font-size: 15px;
+  color: var(--soft);
+}
+.note {
+  max-width: 52em;
+  margin-top: 32px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.names h3 {
+  margin: 14px 0 -5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.summary {
+  margin-top: 24px;
+}

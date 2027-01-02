@@ -1,0 +1,70 @@
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 44px;
+  align-items: start;
+}
+.lenses {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-top: 14px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.text {
+  max-width: 36em;
+  margin-top: 24px;
+  font: 400 21px/1.62 var(--read);
+}
+.text p {
+  margin-bottom: 1em;
+}
+.panel {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  padding: 16px 4px 32px;
+}
+.panel > * + * {
+  margin-top: 32px;
+}
+.panel > .card + * {
+  margin-top: 28px;
+}
+
+@media (max-width: 960px) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  /* Room to scroll the end of the text up from under the card */
+  .reader:has(.card) {
+    padding-bottom: 62vh;
+  }
+  /* The card comes up from the bottom edge, over the text */
+  .card {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    max-height: 62vh;
+    overflow: auto;
+    scrollbar-gutter: stable;
+    border-radius: 16px 16px 0 0;
+    background: var(--panel);
+    box-shadow: 0 -10px 40px #0c1a3333;
+  }
+}
+@media (max-width: 640px) {
+  .text {
+    font-size: 20px;
+  }
+}

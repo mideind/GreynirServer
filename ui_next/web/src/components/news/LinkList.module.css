@@ -1,0 +1,30 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 9px;
+  font-size: 14px;
+}
+.list[data-large] {
+  gap: 8px 18px;
+  margin-top: 14px;
+  font-size: 17px;
+}
+.link {
+  border-bottom: 2px solid var(--cyan-mark);
+  text-decoration: none;
+}
+.link:hover {
+  background: var(--pale);
+}
+.link[data-kind='person'],
+.link[data-kind='word'] {
+  border-color: var(--blue-mark);
+}
+.link[data-kind='place'] {
+  border-color: var(--amber-mark);
+}
+.link small,
+.rest {
+  color: var(--soft);
+}

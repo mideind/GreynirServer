@@ -1,0 +1,35 @@
+.heading {
+  margin-bottom: 28px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.subject {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 8px 0 36px;
+}
+/* Beside the picture if there is room for a few words there, else below it */
+.subject > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.subject h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.subject p {
+  max-width: 40em;
+  margin-top: 8px;
+  font: 400 23px/1.35 var(--read);
+  color: var(--soft);
+}
+.subject p::first-letter {
+  text-transform: uppercase;
+}

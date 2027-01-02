@@ -1,0 +1,12 @@
+.tooltip {
+  position: fixed;
+  z-index: 20;
+  transform: translate(-50%, -130%);
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}

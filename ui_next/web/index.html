@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="is">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Greynir</title>
+    <script>
+      // Before the first paint, so that the page doesn't flash in the wrong colours.
+      // See src/utils/useTheme.ts.
+      try {
+        const theme = localStorage.getItem('thema')
+        if (theme) document.documentElement.dataset.theme = theme
+      } catch {
+        // Storage is unavailable: follow the system's setting
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

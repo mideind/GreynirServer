@@ -1,0 +1,116 @@
+/* Colours, typefaces and plain elements. Everything else is in the components' own
+   stylesheets. Blues come from the logo; the reading face is a serif, everything
+   else a grotesk. */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('../assets/typefaces/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url('../assets/typefaces/newsreader-latin-opsz-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url('../assets/typefaces/newsreader-latin-opsz-italic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+/* The letters of Polish and its neighbours, only fetched by pages that need them */
+@font-face {
+  font-family: Newsreader;
+  src: url('../assets/typefaces/newsreader-latin-ext-opsz-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+100-130, U+134-148, U+14A-151, U+154-17E;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces and text */
+  --bg: light-dark(#fff, #0e1626);
+  --panel: light-dark(#f1f5fc, #16213a);
+  --pale: light-dark(#dbe8ff, #1d3666);
+  --ink: light-dark(#0c1a33, #e6ecf8);
+  --soft: light-dark(#53617b, #9fadc8);
+  --line: light-dark(#d9e1ee, #2a3856);
+  --link: light-dark(#0056e0, #7db0ff);
+  --link-line: light-dark(#8ab4f8, #3f6fc4);
+
+  /* Marks that carry meaning, see src/grammar/vocabulary.ts */
+  --blue-mark: light-dark(#005eff, #4a94ff);
+  --red-mark: light-dark(#c81e1e, #ff5f57);
+  --green-mark: light-dark(#5a9400, #3fae4f);
+  --cyan-mark: light-dark(#0095b3, #3bb4d8);
+  --amber-mark: light-dark(#a86400, #c98500);
+  --purple-mark: light-dark(#7a3fd0, #9d74f0);
+  --grey-mark: light-dark(#8390a8, #74829f);
+
+  --ui: 'Schibsted Grotesk', system-ui, sans-serif;
+  --read: Newsreader, Georgia, serif;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+/* Keep room for the scrollbar, so that the page doesn't shift sideways when it appears.
+   Other elements that scroll when their contents grow do the same. */
+html {
+  scrollbar-gutter: stable;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--ui);
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--link-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: var(--link);
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--link-line);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
