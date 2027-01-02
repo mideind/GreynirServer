@@ -8,14 +8,16 @@ current site: nothing in `main.py`, `routes/`, `templates/` or `static/` knows o
 | `server.py` | Flask application: the API, and the built front end                  |
 | `backend/`  | The JSON API. `api.py` has the routes, the other modules the answers |
 | `web/`      | The front end: React and TypeScript, built with Vite                 |
+| `deploy/`   | How it runs on staging                                               |
+| `tests/`    | Tests of the back end. They run in CI, never on the production host  |
 
 The API is read-only. PostgreSQL itself is told to refuse writes on its connections
 (see `backend/__init__.py`), and the server only listens on the loopback interface.
 
-Questions are answered by the modules in `queries/`, and by GPT when those have no
-answer. GPT costs money and needs `OPENAI_API_KEY` in `.env`; without it such questions
-just get no answer. Questions are not logged. `Quota` in `backend/questions.py` limits
-their number, but only within one process.
+Questions are answered by the modules in `queries/`. With `UI_NEXT_GPT=1` in the
+environment, GPT answers those that the modules can't. It is off by default since it
+costs money, and also needs `OPENAI_API_KEY` in `.env`. `Quota` in `backend/questions.py`
+limits the number of questions to GPT. Questions are not logged.
 
 ## Running it
 

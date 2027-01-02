@@ -1,14 +1,16 @@
 """Answers to questions, from the query modules that also answer the current site and
-the apps, or failing that from GPT"""
+the apps, or failing that from GPT if it is switched on"""
 
 from __future__ import annotations
 
-from typing import Any, Deque, Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
+import os
 import re
+import sqlite3
 import threading
 import time
-from collections import defaultdict, deque
+from contextlib import closing
 from functools import partial
 
 import images
@@ -16,10 +18,14 @@ import queries
 
 from db import SessionContext
 
+from . import STATE_DIR
 from .common import cached, clean, rows
 from .documents import analyse
 from .feed import FEED_COLS, feed, make_items
 from .subjects import photo_of
+
+# GPT costs money and anyone can ask, so it must be switched on deliberately
+USE_GPT = os.environ.get("UI_NEXT_GPT") == "1"
 
 MAX_QUESTION_CHARS = 256
 MAX_ALTERNATIVES = 5
@@ -52,35 +58,36 @@ class NoAnswer(Exception):
 
 
 class Quota:
-    """Limits the number of questions in a day, from each visitor and in all, since
-    GPT costs money. Counted in memory, which suffices for a single process."""
+    """Limits the number of questions that go to GPT in a day, from each visitor and in
+    all, since each one costs money. Kept in a small SQLite file, as all the processes
+    of the server must share it and our connections to PostgreSQL are read-only."""
 
     DAY = 24 * 60 * 60
 
-    def __init__(self, per_visitor: int, total: int) -> None:
+    def __init__(self, path: str, per_visitor: int, total: int) -> None:
+        self._path = path
         self._per_visitor = per_visitor
         self._total = total
-        self._times: Dict[str, Deque[float]] = defaultdict(deque)
-        self._lock = threading.Lock()
 
     def spend(self, visitor: str) -> None:
         now = time.time()
-        with self._lock:
-            for who in list(self._times):
-                times = self._times[who]
-                while times and times[0] < now - self.DAY:
-                    times.popleft()
-                if not times:
-                    del self._times[who]
-            if (
-                len(self._times.get(visitor, ())) >= self._per_visitor
-                or sum(map(len, self._times.values())) >= self._total
-            ):
-                raise TooManyQuestions
-            self._times[visitor].append(now)
+        with closing(sqlite3.connect(self._path, isolation_level=None)) as db:
+            db.execute("create table if not exists spent (visitor text, time real)")
+            # Leaving this block commits, or rolls back after an exception
+            with db:
+                # Lock before counting, so that no one else can spend in between
+                db.execute("begin immediate")
+                db.execute("delete from spent where time < ?", (now - self.DAY,))
+                total, own = db.execute(
+                    "select count(*), count(*) filter (where visitor = ?) from spent",
+                    (visitor,),
+                ).fetchone()
+                if own >= self._per_visitor or total >= self._total:
+                    raise TooManyQuestions
+                db.execute("insert into spent values (?, ?)", (visitor, now))
 
 
-QUOTA = Quota(per_visitor=50, total=500)
+QUOTA = Quota(os.path.join(STATE_DIR, "quota.sqlite"), per_visitor=50, total=500)
 
 
 class GptQuery(queries.QueryOfLastResort):
@@ -211,28 +218,38 @@ def text_answer(result: Dict[str, Any], origin: str) -> Dict[str, Any]:
 
 
 @cached(600)
-def find_answer(question: str) -> Dict[str, Any]:
+def own_answer(question: str) -> Dict[str, Any]:
     """Raises NoAnswer if there is none, so that failures are not cached"""
     with QUERY_LOCK:
         result = execute(queries.Query, question, private=True)
-    if is_answered(result):
-        if result.get("qtype") in NEWS_TYPES:
-            answer = news_answer(result)
-        elif result.get("qtype") == "News":
-            answer = headlines_answer(question)
-        else:
-            answer = text_answer(result, "greynir")
+    if not is_answered(result):
+        raise NoAnswer
+    if result.get("qtype") in NEWS_TYPES:
+        answer = news_answer(result)
+    elif result.get("qtype") == "News":
+        answer = headlines_answer(question)
     else:
-        result = execute(GptQuery, question, authenticated=True)
-        if not is_answered(result):
-            raise NoAnswer
-        answer = text_answer(result, "gpt")
+        answer = text_answer(result, "greynir")
     return dict(question=result["q"], answer=answer)
 
 
+@cached(600)
+def gpt_answer(question: str) -> Dict[str, Any]:
+    result = execute(GptQuery, question, authenticated=True)
+    if not is_answered(result):
+        raise NoAnswer
+    return dict(question=result["q"], answer=text_answer(result, "gpt"))
+
+
 def ask(question: str, visitor: str) -> Dict[str, Any]:
-    QUOTA.spend(visitor)
     try:
-        return find_answer(question)
+        return own_answer(question)
     except NoAnswer:
-        return dict(question=question, answer=None)
+        pass
+    if USE_GPT:
+        QUOTA.spend(visitor)
+        try:
+            return gpt_answer(question)
+        except NoAnswer:
+            pass
+    return dict(question=question, answer=None)

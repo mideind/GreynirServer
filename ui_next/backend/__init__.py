@@ -25,6 +25,11 @@ os.chdir(BASE)
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
+# For the little that we write ourselves. systemd creates a directory for the service
+# and names it in this variable (see deploy/).
+STATE_DIR = os.environ.get("STATE_DIRECTORY") or os.path.join(BASE, "ui_next", "state")
+os.makedirs(STATE_DIR, exist_ok=True)
+
 # This must be set before the first database connection is made. libpq passes
 # these options on to the server, which then rejects any INSERT/UPDATE/DELETE/DDL,
 # so that the prototype is safe to run next to the production database.

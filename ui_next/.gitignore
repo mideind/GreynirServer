@@ -1,0 +1,2 @@
+# What the server writes when it isn't run by systemd
+/state/
