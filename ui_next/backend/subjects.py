@@ -76,6 +76,9 @@ def top_places(days: int, limit: int) -> Dict[str, Any]:
 def top_words(limit: int) -> List[Dict[str, Any]]:
     """Nouns that are in unusually many articles this week, compared with the
     four weeks before. Plain counts would just give "maður", "ár" and "dagur"."""
+    # 'offset 0' makes the planner look up the words of each article. Left to itself it
+    # has read the entire words table instead, when it had misjudged the number of
+    # articles there. See n_distinct for words.article_id, which is set by hand.
     res = rows(
         """with a as materialized (select a.id, a.timestamp >
                 now() at time zone 'utc' - interval '7 days' as new
@@ -87,8 +90,8 @@ def top_words(limit: int) -> List[Dict[str, Any]]:
         select w.stem, w.cat, count(*) filter (where a.new) as n,
             count(*) filter (where not a.new) as before,
             (select new from n) as total, (select old from n) as total_before
-        from a join words w on w.article_id=a.id
-        where w.cat in ('kk', 'kvk', 'hk')
+        from a cross join lateral (select stem, cat from words
+            where article_id=a.id and cat in ('kk', 'kvk', 'hk') offset 0) w
         group by 1, 2 having count(*) filter (where a.new) >= 12""",
     )
     out = []
