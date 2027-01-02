@@ -94,6 +94,21 @@ echo "Deploying $SRC to $DEST..."
 
 cd "$SRC" || exit 1
 
+# The new site (ui_next) is only deployed to staging so far. Build its front end
+# before anything in $DEST is touched, so that a failure leaves staging as it was.
+# Node is installed for the deploying user alone, and sudo resets PATH.
+if [[ "$MODE" = "STAGING" ]]; then
+    echo "Building the front end of ui_next"
+    if ! (
+        export PATH="$HOME/.local/bin:$PATH"
+        cd ui_next/web && pnpm install --frozen-lockfile && pnpm build
+    ); then
+        echo "!!! Could not build ui_next (see ui_next/deploy/README.md)." >&2
+        echo "!!! Nothing has been deployed." >&2
+        exit 1
+    fi
+fi
+
 # Dependencies come from uv.lock, not requirements.txt.
 #
 # This replaced `pip install -r requirements.txt` run inside an activated venv.
@@ -190,6 +205,14 @@ rsync -av --delete static/ $DEST/static/
 rsync -av --delete queries/ $DEST/queries/
 
 cp -r resources/geo $DEST/resources/
+
+if [[ "$MODE" = "STAGING" ]]; then
+    # Its service, ui-next-staging, restarts along with staging below
+    mkdir -p "$DEST/ui_next/web"
+    cp ui_next/server.py ui_next/gunicorn_config.py "$DEST/ui_next/"
+    rsync -av --delete --exclude=__pycache__ ui_next/backend/ "$DEST/ui_next/backend/"
+    rsync -av --delete ui_next/web/dist/ "$DEST/ui_next/web/dist/"
+fi
 
 # Put a version identifier (date + commit ID) into the about.html template
 ABOUT_TPL="${DEST}/templates/about.html"

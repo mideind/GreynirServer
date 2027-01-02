@@ -1,0 +1,25 @@
+# The new site on staging. Installed by hand, see README.md in this directory.
+
+[Unit]
+Description=New greynir.is (ui_next) on staging, running on Gunicorn
+After=network.target staging.service
+# Restarted along with staging, so that deploy.sh needs no further rights
+PartOf=staging.service
+
+[Service]
+User=greynir
+Group=greynir
+WorkingDirectory=/usr/share/nginx/staging.greynir.is
+Environment="PATH=/usr/share/nginx/staging.greynir.is/venv/bin"
+Environment="PYTHONIOENCODING=utf-8"
+# Creates /var/lib/ui-next-staging and passes its name on in STATE_DIRECTORY
+StateDirectory=ui-next-staging
+StateDirectoryMode=0700
+# Uncomment to let GPT answer the questions that Greynir can't. It costs money.
+#Environment="UI_NEXT_GPT=1"
+ExecStart=/usr/share/nginx/staging.greynir.is/venv/bin/gunicorn -c ui_next/gunicorn_config.py server:app
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
