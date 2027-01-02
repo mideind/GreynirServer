@@ -12,7 +12,7 @@ from threading import Thread
 import pytest
 
 import server
-from backend import questions
+from backend import old_site, questions
 from backend.inflection import as_written, find_entry
 from backend.questions import NoAnswer, Quota, TooManyQuestions
 
@@ -134,3 +134,50 @@ def test_returning_visitors_get_the_page_again(client: Any) -> None:
     assert client.get("/", headers={"If-None-Match": etag}).status_code == 304
     response = client.get("/x", headers={"If-None-Match": etag})
     assert response.status_code == 404 and response.data
+
+
+ARTICLE = "f89da3b3-06cd-11f2-b2fd-04014c605401"
+
+
+@pytest.mark.parametrize(
+    "old, new",
+    [
+        ("/page?id=" + ARTICLE, "/frett/" + ARTICLE),
+        ("/page?id=" + ARTICLE.upper(), "/frett/" + ARTICLE),
+        ("/page?url=https://www.visir.is/a", "/frett/" + ARTICLE),
+        ("/page", "/"),
+        ("/news", "/"),
+        ("/news?topic=&root=&offset=20", "/"),
+        ("/news?topic=sport&root=bb.is&offset=20", "/?efni=sport&midill=bb.is"),
+        ("/news?root=//example.com/%26x", "/?midill=%2F%2Fexample.com%2F%26x"),
+        ("/people?period=week", "/hverjir-og-hvar"),
+        ("/locations?kind=country", "/hverjir-og-hvar"),
+        ("/treegrid?txt=x", "/trjagreining"),
+        ("/about", "/um"),
+    ],
+)
+def test_old_addresses(client: Any, monkeypatch: Any, old: str, new: str) -> None:
+    monkeypatch.setattr(old_site, "has_article", lambda aid: aid == ARTICLE)
+    monkeypatch.setattr(old_site, "id_of_url", lambda url: ARTICLE)
+    response = client.get(old)
+    assert response.status_code == 301
+    assert response.headers["Location"] == new
+    # Where it leads must exist
+    path = new.partition("?")[0]
+    if not path.startswith("/frett/"):
+        assert client.get(path).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "query", ["id=" + NO_ARTICLE, "id=x", "url=https://example.com/not-an-article"]
+)
+def test_old_address_of_missing_article(client: Any, query: str) -> None:
+    assert client.get("/page?" + query).status_code == 404
+
+
+def test_old_news_filters_are_known() -> None:
+    """The names of the front page's parameters must match those of the application"""
+    with open(ROUTES_TS, encoding="utf-8") as f:
+        params = dict(re.findall(r"^  (\w+): '(\w+)',$", f.read(), flags=re.M))
+    assert old_site.NEWS_PARAMS["topic"] == params["topic"]
+    assert old_site.NEWS_PARAMS["root"] == params["source"]
