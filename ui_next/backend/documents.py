@@ -74,6 +74,12 @@ def has_article(aid: str) -> bool:
     )
 
 
+def id_of_url(url: str) -> Optional[str]:
+    """The id of the article that was fetched from the given address, if any"""
+    found = rows("select id from articles where url=:u", u=url)
+    return str(found[0].id) if found else None
+
+
 @cached(1800)
 def article_document(aid: str) -> Optional[Dict[str, Any]]:
     """An article with its text, as {id, url, ..., paragraphs: [[sentence, ...], ...]}"""

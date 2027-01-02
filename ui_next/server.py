@@ -32,6 +32,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from backend.documents import has_article
 from backend.inflection import CATEGORY_NAMES
+from backend.old_site import old_site
 
 DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web", "dist")
 
@@ -40,6 +41,7 @@ app.json.ensure_ascii = False  # type: ignore
 app.json.sort_keys = False  # type: ignore
 app.url_map.strict_slashes = False
 app.register_blueprint(api)
+app.register_blueprint(old_site)
 
 if __name__ != "__main__":
     # Behind nginx, which passes on the visitor's address. Otherwise we must not believe
