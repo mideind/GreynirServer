@@ -113,6 +113,11 @@ staging. It installs with `uv sync --frozen --no-dev` and restarts the service.
 - **A new root-level module must be added to `deploy.sh`'s copy allowlist**,
   or it simply is not deployed — and an import of it then takes the site down
   at worker boot.
+- **Summaries are written by the pipeline**: `summarizer.py`, run by
+  `scripts/runsummarizer.sh`. It needs `OPENAI_API_KEY` in the `.env` of the
+  *pipeline checkout*, not just in those of the web roots. Every summary is
+  paid for, so keep its limits. The model is set with `OPENAI_SUMMARY_MODEL`,
+  separately from `OPENAI_MODEL`, which answers questions.
 - **A `ScrapeHelper.get_content` that cannot find its container returns an
   empty document silently.** This destroyed 181,712 article bodies once and went
   unnoticed for ten months. If you touch `scrapers/`, make failure loud.

@@ -63,6 +63,17 @@ DEFAUL_MODEL = "gpt-3.5-turbo"
 # GPT model to use
 MODEL = os.getenv("OPENAI_MODEL") or DEFAUL_MODEL
 
+# GPT model that writes article summaries. It is set apart from MODEL, since
+# a much cheaper model does this job well, which matters when every article
+# gets a summary (see summarizer.py). summarize() turns reasoning off, so the
+# model must allow that.
+SUMMARY_MODEL = os.getenv("OPENAI_SUMMARY_MODEL") or "gpt-6-luna"
+
+# A limit on the length of a response with all its summaries. The summaries of
+# an article are typically 400 tokens in total, but a response that hits the
+# limit is cut short and therefore useless, so leave ample room.
+SUMMARY_MAX_TOKENS = 4000
+
 LANG_MACRO = "$LANG="
 LANG_REGEX = re.compile(r"\$LANG=([a-z]{2}_[A-Z]{2})\$(.*)", re.DOTALL)
 
@@ -172,11 +183,13 @@ LANGUAGE_NAMES: Mapping[str, str] = {
 
 
 def summarize(text: str, languages: Iterable[str]) -> Dict[str, str]:
-    """Summarize the given text in Icelandic and English using the GPT model"""
-    # Compose a one-shot guidance prompt for GPT
+    """Summarize the given text in the given languages using a GPT model.
+    Languages that the model returns no summary for are left out."""
+    languages = list(languages)
     if Settings.DEBUG:
-        print(f"Summarizing text using model {MODEL}")
+        print(f"Summarizing text using model {SUMMARY_MODEL}")
 
+    # Compose a one-shot guidance prompt for GPT
     examples = ", ".join(
         f'"{lang}": "{{{LANGUAGE_NAMES.get(lang, lang)} summary}}"'
         for lang in languages
@@ -189,18 +202,48 @@ def summarize(text: str, languages: Iterable[str]) -> Dict[str, str]:
         "Output the summaries in JSON, formatted like so:"
         f"\n\n{{ {examples} }}\n\n"
     )
-    response = Completion.create_from_preamble_and_history(
-        system="You are an expert at summarizing text in multiple languages.",
-        query=query,
-        max_tokens=500,
+    # This doesn't go through Completion, which is tied to MODEL
+    response = _get_client().chat.completions.create(
+        model=SUMMARY_MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": "You are an expert at summarizing text "
+                "in multiple languages.",
+            },
+            {"role": "user", "content": query},
+        ],
+        max_completion_tokens=SUMMARY_MAX_TOKENS,
+        # A call takes 3-4 seconds. The default timeout is ten minutes.
+        timeout=60.0,
+        # Reasoning adds nothing to summaries, and with it the model
+        # accepts no temperature but the default
+        reasoning_effort="none",
         temperature=0.0,
-        response_format={"type": "json_object"},
+        # Have the API guarantee exactly one string for each language
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "summaries",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {lang: {"type": "string"} for lang in languages},
+                    "required": languages,
+                    "additionalProperties": False,
+                },
+            },
+        },
     )
     try:
-        choice = response.choices[0]
-        content = choice.message.content
+        content = response.choices[0].message.content
         if Settings.DEBUG:
             print(f"Summarization result: {content}")
-        return dict() if content is None else json.loads(content.strip())
+        summaries = json.loads(content or "{}")
+        return {
+            lang: summary.strip()
+            for lang in languages
+            if (summary := summaries.get(lang)) and summary.strip()
+        }
     except Exception:
-        return dict()  # No answer from GPT model: No summary available
+        return dict()  # No usable answer from GPT model: No summary available
