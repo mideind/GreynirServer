@@ -74,6 +74,8 @@ def get_brief(kind: str, name: str) -> Any:
 
 @api.get("/words/<category>/<path:lemma>")
 def get_word(category: str, lemma: str) -> Any:
+    if category not in inflection.CATEGORY_NAMES:
+        abort(404)
     return jsonify(
         subjects.word_subject(category, lemma, request.args.get("bin", 0, type=int))
     )

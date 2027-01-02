@@ -63,6 +63,17 @@ def sentence(tokens: List[Dict[str, Any]], tree: Optional[Any]) -> Dict[str, Any
     return dict(tokens=public_tokens(tokens), tree=tree)
 
 
+def has_article(aid: str) -> bool:
+    """Whether article() has anything to show, without the work of preparing it"""
+    return bool(
+        rows(
+            """select 1 from articles a join roots r on r.id=a.root_id
+            where a.id = cast(:i as uuid) and r.visible and a.tokens > ''""",
+            i=aid,
+        )
+    )
+
+
 @cached(1800)
 def article_document(aid: str) -> Optional[Dict[str, Any]]:
     """An article with its text, as {id, url, ..., paragraphs: [[sentence, ...], ...]}"""
