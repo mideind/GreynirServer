@@ -33,14 +33,26 @@ def is_indexed(lemma: str, cat: str) -> bool:
     )
 
 
+def as_written(lemma: str, text: str) -> str:
+    """The lemma with only those hyphens that are also in the text. The parser adds
+    hyphens at the joints of compounds that it has split by itself, as in
+    "tækni-vandræði", while that in "tarot-spil" is the author's own."""
+    out = ""
+    for ch in lemma:
+        if ch != "-" or text[len(out) : len(out) + 1] == "-":
+            out += ch
+    return out
+
+
 def find_entry(lemma: str, cat: str, form: str, mark: str) -> Tuple[int, str]:
     """Find the BÍN entry that a word belongs to, as (id, compound prefix).
     A lemma and category don't always settle it: "brenna" is two verbs, one
     with the past tense "brann" and the other with "brenndi". The inflected
-    form together with its grammatical tag does, so go by those if we can."""
+    form together with its grammatical tag does, so go by those if we can.
+    Without a form, the lemma is taken to be spelled as it should be shown."""
     prefix, base = "", lemma
     while True:
-        stem = prefix.replace("-", "")
+        stem = as_written(prefix, form or lemma)
         f = form[len(stem) :] if form.lower().startswith(stem.lower()) else ""
         ids: List[int] = []
         for w in dict.fromkeys(x for x in (f, f.lower(), f.capitalize()) if x):

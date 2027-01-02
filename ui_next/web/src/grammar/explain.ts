@@ -1,7 +1,7 @@
 /* Why does the word look like this? Read off the sentence tree. */
 import type { Phrase, Sentence, Token } from '@/api/types'
 import { parseTerminal } from './terminal'
-import { caseOf, wordClassOf } from './token'
+import { caseOf, wordClassOf, writtenLemma } from './token'
 import { CASES, isCase } from './vocabulary'
 
 /** The phrases around a token, innermost first */
@@ -29,7 +29,7 @@ export function explain({ tokens, tree }: Sentence, index: number): string {
     const { governs } = parseTerminal(token)
     if (!token.word || !governs.length) return ''
     const cases = governs.map((c) => CASES[c].dative).join(' og ')
-    return `Sögnin „${token.word.lemma}“ stýrir hér ${cases}.`
+    return `Sögnin „${writtenLemma(token)}“ stýrir hér ${cases}.`
   }
   if (wordClass === 'preposition') {
     const governed = governedCase(token)
@@ -67,7 +67,7 @@ export function explain({ tokens, tree }: Sentence, index: number): string {
           .slice(outer.first, outer.last + 1)
           .find((t) => wordClassOf(t) === 'verb' && parseTerminal(t).governs.includes(ownCase))
         if (verb?.word) {
-          return `Stendur í ${dative} af því að það er andlag sagnarinnar „${verb.word.lemma}“.`
+          return `Stendur í ${dative} af því að það er andlag sagnarinnar „${writtenLemma(verb)}“.`
         }
       }
       return `Er andlag í setningunni og stendur í ${dative}.`

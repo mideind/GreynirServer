@@ -43,8 +43,15 @@ export const isNoun = (token: Token) => !!token.word && NOUNS.has(token.word.cat
 
 export const isInflected = (token: Token) => !!token.word && !UNINFLECTED.has(token.word.category)
 
-/** A lemma as it is written, without the hyphens that mark the joints of compounds */
-export const plainLemma = (lemma: string) => lemma.replaceAll('-', '')
+/** A word's lemma, with only those hyphens that are also in the text. The parser adds hyphens
+    at the joints of compounds that it has split by itself, as in "tækni-vandræði", while that
+    in "tarot-spil" is the author's own. */
+export function writtenLemma({ text, word }: Token): string {
+  let written = ''
+  for (const char of word?.lemma ?? '')
+    if (char !== '-' || text[written.length] === '-') written += char
+  return written
+}
 
 function categoryOf(token: Token): string {
   if (isPunctuation(token)) return ''
@@ -129,7 +136,7 @@ export function describeToken(token: Token): [label: string, value: string][] {
   const value = valueText(token)
   if (value) facts.push(['Gildi', value])
   // Names of people aren't in the dictionary, but we know their nominative
-  const lemma = token.kind === 'PERSON' ? nameOf(token) : plainLemma(token.word?.lemma ?? '')
+  const lemma = token.kind === 'PERSON' ? nameOf(token) : writtenLemma(token)
   if (lemma && lemma !== token.text) facts.push(['Grunnmynd', lemma])
   const features = featuresOf(token)
   for (const feature of FEATURES) {

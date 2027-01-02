@@ -13,6 +13,7 @@ import {
   namesIn,
   wordClassName,
   wordClassOf,
+  writtenLemma,
 } from './token'
 import { phraseInfo } from './vocabulary'
 
@@ -117,6 +118,21 @@ describe('tokens', () => {
     const amount: Token = { text: '3 milljarða króna', kind: 'AMOUNT', value: [3e9, 'ISK'] }
     expect(describeToken(amount)).toEqual([['Gildi', '3.000.000.000 ISK']])
     expect(highlightOf(amount)).toBe('number')
+  })
+})
+
+describe('lemmas', () => {
+  const lemma = (text: string, parsed: string) => writtenLemma(word(text, 'no', parsed, 'hk', '-'))
+
+  it("keep the author's hyphens", () => {
+    expect(lemma('tarot-spilin', 'tarot-spil')).toBe('tarot-spil')
+    expect(lemma('fjármála- og efnahagsráðuneytisins', 'fjármála- og efnahags-ráðuneyti')).toBe(
+      'fjármála- og efnahagsráðuneyti',
+    )
+  })
+  it("lose the parser's hyphens", () => {
+    expect(lemma('tæknivandræðum', 'tækni-vandræði')).toBe('tæknivandræði')
+    expect(lemma('tarot-spilakvöldi', 'tarot-spila-kvöld')).toBe('tarot-spilakvöld')
   })
 })
 

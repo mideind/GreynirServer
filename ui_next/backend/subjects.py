@@ -114,9 +114,9 @@ def top_words(limit: int) -> List[Dict[str, Any]]:
 def mentions(kind: str, name: str, cat: str) -> Dict[str, Any]:
     """Articles that mention a name or a word, over the past year, or over
     the past eight weeks for those so common that a year takes too long"""
-    # The parser marks the joints of compounds that it has split by itself
-    # ("tækni-vandræði"), but the words table has their stems without hyphens
-    # (see TreeUtility._word_tuple). Names keep theirs, also in that table.
+    # The words table has all stems without hyphens, whether the hyphens were the
+    # author's ("tarot-spil") or the parser's ("tækni-vandræði", see
+    # TreeUtility._word_tuple). Names keep theirs, also in that table.
     stem = name.replace("-", "") if kind in ("word", "place") else name
     if kind == "place":
         src = """select a.id, a.timestamp from articles a where (a.url in
@@ -287,7 +287,7 @@ def name_brief(kind: str, name: str) -> Dict[str, Any]:
 
 def word_subject(category: str, lemma: str, bin_id: int) -> Dict[str, Any]:
     return dict(
-        lemma=lemma.replace("-", ""),
+        lemma=lemma,
         category=category,
         categoryName=CATEGORY_NAMES.get(category, category),
         mentions=mentions("word", lemma, category),

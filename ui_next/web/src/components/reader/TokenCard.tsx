@@ -14,9 +14,9 @@ import {
   highlightOf,
   isInflected,
   nameOf,
-  plainLemma,
   wordClassColour,
   wordClassName,
+  writtenLemma,
 } from '@/grammar/token'
 import { namePath, wordPath } from '@/routes'
 import type { Position } from './useReader'
@@ -71,8 +71,10 @@ function TokenCardContent({ token, sentence, explanation, onClose, onShowSentenc
           ) : (
             token.word &&
             token.inNews && (
-              <ButtonLink to={wordPath(token.word.category, token.word.lemma, inflection?.binId)}>
-                {plainLemma(token.word.lemma)} í fréttum
+              <ButtonLink
+                to={wordPath(token.word.category, writtenLemma(token), inflection?.binId)}
+              >
+                {writtenLemma(token)} í fréttum
               </ButtonLink>
             )
           )}
