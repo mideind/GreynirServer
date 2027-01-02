@@ -10,6 +10,7 @@ import { TokenCard } from './TokenCard'
 import { LENSES, markingOf } from './lenses'
 import type { Structure } from './structures'
 import { useReader } from './useReader'
+import { useUncovered } from './useUncovered'
 
 interface Props {
   document: TextDocument
@@ -40,6 +41,8 @@ export function Reader({
   const view = { marking, solo, selected, onSelect: select }
 
   const panel = useRef<HTMLElement>(null)
+  const card = useRef<HTMLDivElement>(null)
+  useUncovered(card, selected)
   useEffect(() => {
     if (!selected) return
     panel.current?.scrollTo(0, 0)
@@ -82,7 +85,7 @@ export function Reader({
       </div>
       <aside ref={panel} className={styles.panel} aria-live="polite">
         {selected && (
-          <div className={styles.card}>
+          <div ref={card} className={styles.card}>
             <TokenCard
               position={selected}
               onClose={deselect}

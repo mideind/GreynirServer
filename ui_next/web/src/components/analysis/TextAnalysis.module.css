@@ -38,3 +38,10 @@
 .hint {
   color: var(--soft);
 }
+
+/* Room for a finger */
+@media (pointer: coarse) {
+  .examples button {
+    padding: 9px 0;
+  }
+}

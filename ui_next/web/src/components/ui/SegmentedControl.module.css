@@ -29,3 +29,15 @@
   color: var(--ink);
   box-shadow: 0 1px 3px #0c1a3326;
 }
+
+/* Five segments only just fit on a phone, so let them share the whole width */
+@media (max-width: 480px) {
+  .control:not([data-small]) {
+    display: flex;
+  }
+  .control:not([data-small]) button {
+    flex: auto;
+    padding: 9px 1.2vw;
+    font-size: clamp(12px, 3.7vw, 15px);
+  }
+}

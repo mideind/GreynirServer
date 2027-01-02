@@ -46,3 +46,11 @@
     margin-top: 0;
   }
 }
+
+/* Room for a finger */
+@media (pointer: coarse) {
+  .toggle {
+    margin-top: 0;
+    padding-block: 9px;
+  }
+}

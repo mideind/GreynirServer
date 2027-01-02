@@ -46,6 +46,10 @@
     max-height: none;
     overflow: visible;
   }
+  /* Room to scroll the end of the text up from under the card */
+  .reader:has(.card) {
+    padding-bottom: 62vh;
+  }
   /* The card comes up from the bottom edge, over the text */
   .card {
     position: fixed;

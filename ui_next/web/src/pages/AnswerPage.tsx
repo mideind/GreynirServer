@@ -7,6 +7,7 @@ import { AnswerView } from '@/components/answer/AnswerView'
 import { Button } from '@/components/ui/Button'
 import { Loading } from '@/components/ui/Loading'
 import { PageHeading } from '@/components/ui/PageHeading'
+import { Retry } from '@/components/ui/Retry'
 import { isAsked, questionFrom } from '@/routes'
 import { NotFoundPage } from './ErrorPage'
 
@@ -54,12 +55,5 @@ function Failure({ error, onRetry }: { error: Error; onRetry: () => void }) {
     return <p>Hámarksfjölda spurninga á sólarhring er náð. Reyndu aftur á morgun.</p>
   if (error instanceof ApiError && error.status === 400)
     return <p>Spurningin er of löng. Prófaðu að stytta hana.</p>
-  return (
-    <>
-      <p>Ekki tókst að sækja svar.</p>
-      <p>
-        <Button onClick={onRetry}>Reyna aftur</Button>
-      </p>
-    </>
-  )
+  return <Retry message="Ekki tókst að sækja svar." onRetry={onRetry} />
 }

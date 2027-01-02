@@ -1,7 +1,7 @@
 import { Link, useRouteError } from 'react-router'
 import { ApiError } from '@/api/client'
-import { Button } from '@/components/ui/Button'
 import { PageHeading } from '@/components/ui/PageHeading'
+import { Retry } from '@/components/ui/Retry'
 import { ROUTES } from '@/routes'
 
 export function NotFoundPage() {
@@ -22,10 +22,10 @@ export function ErrorPage() {
   return (
     <>
       <PageHeading>Ekki tókst að sækja síðuna</PageHeading>
-      <p>Þjónninn svaraði ekki eins og til stóð. Oftast dugar að reyna aftur.</p>
-      <p>
-        <Button onClick={() => window.location.reload()}>Reyna aftur</Button>
-      </p>
+      <Retry
+        message="Þjónninn svaraði ekki eins og til stóð. Oftast dugar að reyna aftur."
+        onRetry={() => window.location.reload()}
+      />
     </>
   )
 }
